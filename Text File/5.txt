@@ -1,0 +1,638 @@
+This practical is about building a **Question Answering (QA) Chatbot** using **Similarity Search**.
+The chatbot does not “understand” language like ChatGPT. Instead, it finds the **most similar question** from the dataset and returns its stored answer. 
+
+# AIM OF THE PRACTICAL
+
+The aim is:
+
+* To create a simple **Question Answering chatbot**
+* To use **TF-IDF** and **Cosine Similarity** for finding similar questions
+* To answer user queries automatically
+* To evaluate chatbot performance using:
+
+  * Exact Match Score
+  * F1 Score
+  * BLEU Score
+
+In simple words:
+
+> User asks a question → chatbot searches similar question in dataset → returns best matching answer.
+
+---
+
+# WHAT THIS PRACTICAL DOES
+
+This program:
+
+1. Creates a dataset of Question-Answer pairs
+2. Converts questions into numerical vectors using TF-IDF
+3. Compares user query with stored questions
+4. Finds most similar question using cosine similarity
+5. Returns corresponding answer
+6. Evaluates chatbot accuracy using NLP metrics
+
+---
+
+# COMPLETE WORKING FLOW
+
+## Step 1 — Load Dataset
+
+Class Used:
+
+```python
+QADatasetLoader
+```
+
+Purpose:
+
+* Loads Q&A pairs
+* Uses SQuAD dataset or sample dataset
+
+Example:
+
+```python
+{
+ "question": "What is machine learning?",
+ "answer": "Machine learning is a subset of AI..."
+}
+```
+
+The chatbot stores many such Q&A pairs.
+
+---
+
+# HOW IT WORKS
+
+The chatbot needs data first.
+
+So:
+
+* Questions are stored
+* Their answers are stored
+* This becomes the chatbot knowledge base
+
+---
+
+# Step 2 — TF-IDF Vectorization
+
+Class Used:
+
+```python
+TfidfVectorizer
+```
+
+# AIM OF TF-IDF
+
+Computer cannot understand text directly.
+
+So TF-IDF converts words into numbers.
+
+---
+
+# WHAT IS TF-IDF?
+
+TF-IDF means:
+
+## TF = Term Frequency
+
+Measures how often a word appears.
+
+## IDF = Inverse Document Frequency
+
+Measures importance of a word.
+
+Common words like:
+
+* is
+* the
+* a
+
+get low importance.
+
+Important words like:
+
+* machine
+* learning
+* neural
+
+get higher importance.
+
+---
+
+# HOW TF-IDF WORKS
+
+Example Questions:
+
+```text
+Q1: What is machine learning?
+Q2: What is deep learning?
+```
+
+TF-IDF converts them into vectors like:
+
+```text
+Q1 → [0.8, 0.2, 0.7]
+Q2 → [0.1, 0.9, 0.6]
+```
+
+Now computer can compare them mathematically.
+
+---
+
+# THIS CODE DOES IT
+
+```python
+self.vectorizer = TfidfVectorizer(
+    lowercase=True,
+    stop_words='english',
+    max_features=5000,
+    ngram_range=(1, 2)
+)
+```
+
+---
+
+# EXPLANATION OF PARAMETERS
+
+## lowercase=True
+
+Converts all text to lowercase.
+
+Example:
+
+```text
+Machine → machine
+```
+
+---
+
+## stop_words='english'
+
+Removes unnecessary common words.
+
+Example removed words:
+
+```text
+the, is, are, a
+```
+
+---
+
+## max_features=5000
+
+Uses top 5000 important words.
+
+---
+
+## ngram_range=(1,2)
+
+Uses:
+
+* single words (unigrams)
+* pair words (bigrams)
+
+Example:
+
+```text
+machine
+machine learning
+```
+
+---
+
+# Step 3 — Similarity Search
+
+Class Used:
+
+```python
+SimilaritySearchEngine
+```
+
+This is the MAIN PART of chatbot.
+
+---
+
+# AIM
+
+Find which stored question is most similar to user question.
+
+---
+
+# HOW IT WORKS
+
+Suppose dataset contains:
+
+```text
+What is machine learning?
+```
+
+User asks:
+
+```text
+Explain machine learning
+```
+
+Even though sentence is different,
+meaning is similar.
+
+So chatbot compares similarity scores.
+
+---
+
+# COSINE SIMILARITY
+
+Function Used:
+
+```python
+cosine_similarity()
+```
+
+# AIM
+
+Measures angle similarity between vectors.
+
+Similarity Range:
+
+```text
+1   → exactly same
+0   → completely different
+```
+
+---
+
+# HOW IT WORKS
+
+Questions converted to vectors.
+
+Then cosine similarity formula compares them.
+
+If vectors point in same direction:
+
+→ High similarity
+
+---
+
+# THIS CODE DOES IT
+
+```python
+similarities = cosine_similarity(
+    query_vector,
+    self.question_vectors
+)[0]
+```
+
+---
+
+# THEN BEST QUESTION IS FOUND
+
+```python
+top_indices = np.argsort(similarities)[-top_k:][::-1]
+```
+
+This selects highest similarity score.
+
+---
+
+# CHATBOT RESPONSE
+
+After finding best matching question:
+
+```python
+return top_result['answer']
+```
+
+Chatbot returns stored answer.
+
+---
+
+# EXAMPLE FLOW
+
+Dataset Question:
+
+```text
+What is machine learning?
+```
+
+User Query:
+
+```text
+Explain ML
+```
+
+Process:
+
+1. Query converted to TF-IDF vector
+2. Compared with all questions
+3. Most similar question found
+4. Corresponding answer returned
+
+Output:
+
+```text
+Machine learning is a subset of AI...
+```
+
+---
+
+# Step 4 — Evaluation Metrics
+
+Class Used:
+
+```python
+QAEvaluator
+```
+
+This checks chatbot accuracy.
+
+---
+
+# 1. EXACT MATCH SCORE
+
+Function:
+
+```python
+exact_match()
+```
+
+# AIM
+
+Checks if predicted answer exactly equals reference answer.
+
+---
+
+# HOW IT WORKS
+
+Example:
+
+Prediction:
+
+```text
+Machine learning is AI
+```
+
+Reference:
+
+```text
+Machine learning is AI
+```
+
+Score:
+
+```text
+1
+```
+
+If even one word differs:
+
+```text
+0
+```
+
+---
+
+# 2. F1 SCORE
+
+Function:
+
+```python
+f1_score()
+```
+
+# AIM
+
+Measures overlap between predicted and actual answer.
+
+It balances:
+
+* Precision
+* Recall
+
+---
+
+# HOW IT WORKS
+
+Suppose:
+
+Prediction:
+
+```text
+machine learning subset AI
+```
+
+Reference:
+
+```text
+machine learning is subset of AI
+```
+
+Many common words exist.
+
+So F1 score becomes high.
+
+---
+
+# FORMULA
+
+Precision:
+
+Precision = \frac{Common\ Words}{Predicted\ Words}
+
+Recall:
+
+Recall = \frac{Common\ Words}{Reference\ Words}
+
+F1 Score:
+
+F1 = 2 \times \frac{Precision \times Recall}{Precision + Recall}
+
+---
+
+# 3. BLEU SCORE
+
+Function:
+
+```python
+bleu_score()
+```
+
+# AIM
+
+Measures sentence similarity using word sequences.
+
+Mostly used in:
+
+* NLP
+* Translation systems
+* Chatbots
+
+---
+
+# HOW BLEU WORKS
+
+Checks:
+
+* unigram matches
+* bigram matches
+
+Example:
+
+Prediction:
+
+```text
+machine learning subset AI
+```
+
+Reference:
+
+```text
+machine learning is subset of AI
+```
+
+Many word patterns match.
+
+So BLEU score becomes high.
+
+---
+
+# Step 5 — QA CHATBOT CLASS
+
+Class:
+
+```python
+QAChatbot
+```
+
+This combines everything.
+
+It:
+
+* accepts query
+* performs similarity search
+* returns answer
+* stores conversation history
+* evaluates performance
+
+---
+
+# INTERACTIVE CHAT MODE
+
+Function:
+
+```python
+interactive_chat()
+```
+
+Allows user to chat continuously.
+
+Example:
+
+```text
+You: What is BERT?
+Bot: BERT is transformer based model...
+```
+
+---
+
+# MAIN FUNCTION FLOW
+
+The `main()` function controls entire execution.
+
+---
+
+# COMPLETE EXECUTION FLOW
+
+## 1. Load dataset
+
+```python
+qa_pairs = loader.create_sample_dataset()
+```
+
+---
+
+## 2. Initialize chatbot
+
+```python
+chatbot = QAChatbot(qa_pairs)
+```
+
+---
+
+## 3. Test sample queries
+
+```python
+response = chatbot.answer(query)
+```
+
+---
+
+## 4. Calculate metrics
+
+```python
+Exact Match
+F1 Score
+BLEU Score
+```
+
+---
+
+## 5. Interactive chatbot session
+
+```python
+chatbot.interactive_chat()
+```
+
+---
+
+# IMPORTANT LIBRARIES USED
+
+| Library | Purpose                    |
+| ------- | -------------------------- |
+| pandas  | Data handling              |
+| numpy   | Numerical operations       |
+| nltk    | NLP processing             |
+| sklearn | TF-IDF & cosine similarity |
+| re      | Text cleaning              |
+| json    | Dataset loading            |
+
+---
+
+# IMPORTANT NLP CONCEPTS USED
+
+| Concept           | Purpose                    |
+| ----------------- | -------------------------- |
+| Tokenization      | Splits text into words     |
+| Stopword Removal  | Removes unnecessary words  |
+| TF-IDF            | Converts text into vectors |
+| Cosine Similarity | Finds similar questions    |
+| BLEU Score        | Evaluates text similarity  |
+
+---
+
+# OUTPUT OF PRACTICAL
+
+The chatbot can:
+
+✅ Answer questions
+✅ Find similar questions
+✅ Return stored answers
+✅ Calculate accuracy scores
+✅ Work interactively
+
+---
+
+# LIMITATIONS
+
+This chatbot:
+
+❌ Does not truly understand meaning
+❌ Only matches similar text
+❌ Cannot generate new answers
+❌ Depends on dataset quality
+
+---
+
+# FINAL PRACTICAL SUMMARY (FOR VIVA)
+
+You can say this in viva:
+
+> “This practical implements a Question Answering chatbot using TF-IDF vectorization and cosine similarity. The system stores question-answer pairs and compares the user query with stored questions to find the most similar one. After similarity matching, the chatbot returns the answer of the best matching question. The system performance is evaluated using Exact Match Score, F1 Score, and BLEU Score.” 

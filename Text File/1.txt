@@ -1,0 +1,631 @@
+This practical assignment is about **comparing different tokenization techniques in NLP (Natural Language Processing)** using Python and NLTK on the IMDb movie review dataset.
+
+---
+
+# Aim of the Practical
+
+The main aim of this practical is:
+
+* To understand what **tokenization** is in NLP
+* To compare different tokenizers
+* To measure:
+
+  * Processing speed
+  * Vocabulary size
+  * Total tokens generated
+  * Most frequent words
+* To visualize the comparison using graphs
+
+---
+
+# What is Tokenization?
+
+Tokenization means:
+
+> Breaking a large text into smaller parts called **tokens**.
+
+Tokens can be:
+
+* words
+* punctuation
+* symbols
+* emojis
+* hashtags
+
+Example:
+
+Sentence:
+
+```python
+"I love NLP!"
+```
+
+After tokenization:
+
+```python
+["I", "love", "NLP", "!"]
+```
+
+Tokenization is the **first step in NLP pipelines** like:
+
+* Chatbots
+* Translation
+* Sentiment Analysis
+* Speech Recognition
+* LLMs
+
+---
+
+# Dataset Used
+
+The code uses:
+
+```python
+IMDB Dataset.csv
+```
+
+This dataset contains movie reviews.
+
+Only:
+
+```python
+sample_size=5000
+```
+
+reviews are used to reduce processing time.
+
+---
+
+# Libraries Used
+
+## 1. Pandas
+
+```python
+import pandas as pd
+```
+
+Used to:
+
+* load CSV dataset
+* handle tabular data
+
+---
+
+## 2. Time
+
+```python
+import time
+```
+
+Used to:
+
+* calculate processing speed of each tokenizer
+
+---
+
+## 3. NLTK
+
+```python
+import nltk
+```
+
+NLTK = Natural Language Toolkit
+
+Used for:
+
+* tokenization
+* NLP operations
+
+---
+
+## 4. Collections Counter
+
+```python
+from collections import Counter
+```
+
+Used to:
+
+* count word frequencies
+
+Example:
+
+```python
+Counter(["hi","hi","bye"])
+```
+
+Output:
+
+```python
+{"hi":2,"bye":1}
+```
+
+---
+
+## 5. Matplotlib
+
+```python
+import matplotlib.pyplot as plt
+```
+
+Used to:
+
+* create graphs/bar charts
+
+---
+
+# Tokenizers Used
+
+The practical compares 4 tokenizers.
+
+---
+
+# 1. Whitespace Tokenizer
+
+```python
+WhitespaceTokenizer()
+```
+
+Splits text only using spaces.
+
+Example:
+
+Input:
+
+```python
+"Hello, world!"
+```
+
+Output:
+
+```python
+["Hello,", "world!"]
+```
+
+It does NOT separate punctuation.
+
+Fastest tokenizer.
+
+---
+
+# 2. WordPunctTokenizer
+
+```python
+WordPunctTokenizer()
+```
+
+Separates:
+
+* words
+* punctuation
+
+Example:
+
+Input:
+
+```python
+"Hello, world!"
+```
+
+Output:
+
+```python
+["Hello", ",", "world", "!"]
+```
+
+Better for NLP.
+
+---
+
+# 3. TreebankWordTokenizer
+
+```python
+TreebankWordTokenizer()
+```
+
+Advanced tokenizer used in Penn Treebank dataset.
+
+Handles:
+
+* contractions
+* punctuation
+* grammar
+
+Example:
+
+Input:
+
+```python
+"don't"
+```
+
+Output:
+
+```python
+["do", "n't"]
+```
+
+More linguistically accurate.
+
+---
+
+# 4. TweetTokenizer
+
+```python
+TweetTokenizer()
+```
+
+Designed for social media text.
+
+Handles:
+
+* hashtags
+* emojis
+* mentions
+* repeated letters
+
+Example:
+
+Input:
+
+```python
+"I loooove NLP 😂 #AI"
+```
+
+Output:
+
+```python
+["I", "loooove", "NLP", "😂", "#AI"]
+```
+
+Useful for Twitter/social media analysis.
+
+---
+
+# Step-by-Step Working of the Code
+
+---
+
+# Step 1: Download NLTK Resources
+
+```python
+nltk.download('punkt', quiet=True)
+```
+
+Downloads tokenizer resources.
+
+`quiet=True`
+means:
+
+* no extra messages shown
+
+---
+
+# Step 2: Load Dataset
+
+Function:
+
+```python
+load_data()
+```
+
+Code:
+
+```python
+df = pd.read_csv(filepath)
+```
+
+Reads CSV file.
+
+Then:
+
+```python
+df['review'].head(sample_size).tolist()
+```
+
+* takes first 5000 reviews
+* converts them into Python list
+
+---
+
+# Step 3: Analyze Tokenization
+
+Function:
+
+```python
+analyze_tokenization()
+```
+
+This is the main analysis function.
+
+---
+
+## Inside This Function
+
+---
+
+## A. Start Timer
+
+```python
+start_time = time.time()
+```
+
+Stores starting time.
+
+Used to calculate processing speed.
+
+---
+
+## B. Tokenize Each Review
+
+```python
+for text in texts:
+    tokens = tokenize_func(text)
+```
+
+Each review is passed into tokenizer.
+
+---
+
+## C. Store All Tokens
+
+```python
+all_tokens.extend(tokens)
+```
+
+Adds all tokens into one list.
+
+---
+
+## D. Calculate Processing Time
+
+```python
+processing_time = time.time() - start_time
+```
+
+Measures total execution time.
+
+---
+
+## E. Vocabulary Size
+
+```python
+vocab = set(all_tokens)
+```
+
+`set()` removes duplicates.
+
+Example:
+
+```python
+["hi","hi","bye"]
+```
+
+becomes:
+
+```python
+{"hi","bye"}
+```
+
+Vocabulary size means:
+
+> Number of unique words/tokens.
+
+---
+
+## F. Frequency Distribution
+
+```python
+freq_dist = Counter(all_tokens)
+```
+
+Counts frequency of words.
+
+Example:
+
+```python
+"movie" = 500 times
+```
+
+---
+
+# Step 4: Initialize Tokenizers
+
+```python
+whitespace_tokenizer = WhitespaceTokenizer()
+```
+
+Creates tokenizer objects.
+
+Same for all 4 tokenizers.
+
+---
+
+# Step 5: Run All Tokenizers
+
+Loop:
+
+```python
+for name, func in tokenizers:
+```
+
+Runs all tokenizers one by one.
+
+For each tokenizer:
+
+* tokenization happens
+* statistics collected
+* stored in `results`
+
+---
+
+# Step 6: Print Comparative Report
+
+Prints table:
+
+```python
+Tokenizer | Vocab Size | Processing Time | Total Tokens
+```
+
+This helps compare:
+
+* efficiency
+* token quality
+* speed
+
+---
+
+# Step 7: Visualization
+
+Two graphs are created.
+
+---
+
+## Graph 1: Processing Time
+
+```python
+plt.bar(names, times)
+```
+
+Shows:
+
+* which tokenizer is fastest
+* which takes more time
+
+---
+
+## Graph 2: Vocabulary Size
+
+```python
+plt.bar(names, vocab_sizes)
+```
+
+Shows:
+
+* number of unique tokens generated
+
+Different tokenizers create different vocabulary sizes.
+
+---
+
+# Step 8: Save Graph
+
+```python
+plt.savefig('practical_1_comparison.png')
+```
+
+Saves graph image file.
+
+---
+
+# Step 9: Top 10 Frequent Words
+
+Prints:
+
+```python
+top_10_words
+```
+
+Shows most common tokens in dataset.
+
+Useful for:
+
+* text analysis
+* NLP preprocessing
+
+---
+
+# Expected Output
+
+The program gives:
+
+## 1. Comparative Table
+
+Example:
+
+| Tokenizer  | Time   | Vocab           |
+| ---------- | ------ | --------------- |
+| Whitespace | Fast   | Smaller         |
+| Treebank   | Slower | Better accuracy |
+
+---
+
+## 2. Graphs
+
+* Processing Time Graph
+* Vocabulary Size Graph
+
+---
+
+## 3. Top Frequent Words
+
+Example:
+
+```python
+the: 12000
+movie: 8000
+good: 5000
+```
+
+---
+
+# Important Concepts Learned
+
+This practical teaches:
+
+---
+
+## 1. NLP Preprocessing
+
+Tokenization is first NLP step.
+
+---
+
+## 2. Tradeoff Between Speed and Accuracy
+
+* Simple tokenizers → faster
+* Advanced tokenizers → more accurate
+
+---
+
+## 3. Vocabulary Analysis
+
+Different tokenizers affect:
+
+* vocabulary size
+* NLP model quality
+
+---
+
+## 4. Data Visualization
+
+Using graphs to compare algorithms.
+
+---
+
+# Real-World Applications
+
+These tokenizers are used in:
+
+* Chatbots
+* LLMs
+* Sentiment analysis
+* Twitter analysis
+* Speech recognition
+* Machine translation
+* ASR pipelines
+
+Even in your ASR + NLP projects, tokenization is important before:
+
+* embeddings
+* chunking
+* summarization
+* RAG retrieval
+
+---
+
+# Short Viva Explanation (Easy to Speak)
+
+You can say this in practical viva:
+
+> “This practical performs comparative analysis of different NLP tokenizers using the IMDb review dataset. It compares Whitespace, WordPunct, Treebank, and Tweet tokenizers based on processing time, vocabulary size, total tokens, and word frequency. The program also visualizes the comparison using bar graphs. The aim is to understand how different tokenization methods affect NLP preprocessing accuracy and efficiency.”

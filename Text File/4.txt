@@ -1,0 +1,710 @@
+# Practical 4: Named Entity Recognition (NER) System using SpaCy
+
+This practical assignment is about building a **Named Entity Recognition (NER) System** using the NLP library <entity>Spacy</entity>. The system extracts important real-world entities from text like:
+
+* Person names
+* Organizations
+* Locations
+* Dates
+* Money values
+* Events
+* Laws
+
+The code demonstrates how NLP systems automatically understand and identify meaningful information from text documents. 
+
+---
+
+# Aim of the Practical
+
+The main aim of this practical is:
+
+* To understand Named Entity Recognition (NER)
+* To use SpaCy for entity extraction
+* To identify important entities from text
+* To categorize entities into predefined classes
+* To build an interactive NLP entity extraction system
+
+---
+
+# What is Named Entity Recognition (NER)?
+
+NER is an NLP technique that identifies and classifies important entities in text.
+
+Example sentence:
+
+```python id="8j2ma1"
+"Elon Musk founded SpaceX in California in 2002."
+```
+
+NER Output:
+
+| Text       | Entity Type  |
+| ---------- | ------------ |
+| Elon Musk  | Person       |
+| SpaceX     | Organization |
+| California | Location     |
+| 2002       | Date         |
+
+---
+
+# Real-World Applications
+
+NER is used in:
+
+* Search engines
+* Chatbots
+* Voice assistants
+* Resume parsing
+* Medical NLP
+* Financial document analysis
+* Legal document processing
+* News summarization
+
+Companies using NER:
+
+* <entity>Google</entity>
+* <entity>Microsoft</entity>
+* <entity>OpenAI</entity>
+* <entity>Amazon</entity>
+
+---
+
+# Main NLP Library Used
+
+The main library used is:
+
+```python id="jlwm91"
+import spacy
+```
+
+<entity>Spacy</entity> is one of the fastest and most powerful NLP libraries.
+
+It provides:
+
+* tokenization
+* POS tagging
+* dependency parsing
+* NER
+* text classification
+
+---
+
+# Working of the Code (Step-by-Step)
+
+---
+
+# Step 1: Import Required Libraries
+
+The program imports:
+
+| Library     | Purpose           |
+| ----------- | ----------------- |
+| spacy       | NLP processing    |
+| defaultdict | store entities    |
+| warnings    | suppress warnings |
+
+---
+
+# Suppress Warnings
+
+```python id="jlwm92"
+warnings.filterwarnings('ignore')
+```
+
+Prevents unnecessary warning messages.
+
+---
+
+# Step 2: Load SpaCy Model
+
+Function:
+
+```python id="jlwm93"
+load_spacy_model()
+```
+
+This loads:
+
+```python id="jlwm94"
+en_core_web_sm
+```
+
+which is SpaCy’s small English NLP model.
+
+---
+
+# What Does This Model Contain?
+
+The model includes:
+
+* tokenizer
+* parser
+* trained NER model
+* POS tagger
+
+---
+
+# Loading the Model
+
+```python id="jlwm95"
+spacy.load("en_core_web_sm")
+```
+
+Loads pretrained NLP pipeline.
+
+---
+
+# Automatic Installation
+
+If model is missing:
+
+```python id="jlwm96"
+os.system("python -m spacy download en_core_web_sm")
+```
+
+automatically installs it.
+
+This makes the program robust.
+
+---
+
+# Step 3: Extract Entities
+
+Function:
+
+```python id="jlwm97"
+extract_entities()
+```
+
+This is the main NER function.
+
+---
+
+# Inside extract_entities()
+
+---
+
+# A. Process Text
+
+```python id="jlwm98"
+doc = nlp(text)
+```
+
+SpaCy processes text and creates a Doc object.
+
+The Doc object contains:
+
+* tokens
+* entities
+* linguistic information
+
+---
+
+# B. Create Dictionary
+
+```python id="jlwm99"
+entities_dict = defaultdict(list)
+```
+
+Stores extracted entities category-wise.
+
+---
+
+# C. Entity Mapping
+
+The code maps SpaCy labels into readable categories.
+
+Example:
+
+| SpaCy Label | Category        |
+| ----------- | --------------- |
+| PERSON      | Person Names    |
+| ORG         | Organizations   |
+| GPE         | Locations       |
+| DATE        | Dates           |
+| MONEY       | Monetary Values |
+
+---
+
+# Important Entity Types
+
+---
+
+# PERSON
+
+Detects human names.
+
+Example:
+
+```python id="jlwm9a"
+Steve Jobs
+```
+
+---
+
+# ORG
+
+Detects organizations.
+
+Example:
+
+```python id="jlwm9b"
+Apple
+```
+
+---
+
+# GPE
+
+Geopolitical Entities:
+
+* countries
+* cities
+* states
+
+Example:
+
+```python id="jlwm9c"
+California
+```
+
+---
+
+# DATE
+
+Detects dates.
+
+Example:
+
+```python id="jlwm9d"
+April 1, 1976
+```
+
+---
+
+# MONEY
+
+Detects monetary values.
+
+Example:
+
+```python id="jlwm9e"
+$1 billion
+```
+
+---
+
+# EVENT
+
+Detects historical or major events.
+
+Example:
+
+```python id="jlwm9f"
+World War II
+```
+
+---
+
+# LAW
+
+Detects law names.
+
+Example:
+
+```python id="jlwm9g"
+Constitution Act
+```
+
+---
+
+# Step 4: Extract All Entities
+
+Loop:
+
+```python id="jlwm9h"
+for ent in doc.ents:
+```
+
+`doc.ents` contains all recognized entities.
+
+---
+
+# Entity Attributes
+
+Each entity contains:
+
+| Attribute      | Meaning        |
+| -------------- | -------------- |
+| ent.text       | actual entity  |
+| ent.label_     | entity type    |
+| ent.start_char | start position |
+| ent.end_char   | end position   |
+
+---
+
+# Example
+
+```python id="jlwm9i"
+"Apple"
+```
+
+might produce:
+
+| Attribute | Value |
+| --------- | ----- |
+| text      | Apple |
+| label     | ORG   |
+| start     | 0     |
+| end       | 5     |
+
+---
+
+# Step 5: Store Entities
+
+Entities stored as dictionary:
+
+```python id="jlwm9j"
+{
+ 'text': ent.text,
+ 'label': ent.label_,
+ 'start': ent.start_char,
+ 'end': ent.end_char
+}
+```
+
+---
+
+# Step 6: Display Results
+
+Function:
+
+```python id="jlwm9k"
+display_results()
+```
+
+Prints formatted output.
+
+---
+
+# Features of display_results()
+
+---
+
+# A. Shows Original Text
+
+Displays complete input text.
+
+---
+
+# B. Displays Extracted Entities
+
+Grouped category-wise.
+
+Example:
+
+```python id="jlwm9l"
+📍 Person Names:
+   • Steve Jobs
+```
+
+---
+
+# C. Removes Duplicate Entities
+
+```python id="jlwm9m"
+unique_entities = set()
+```
+
+Ensures clean output.
+
+---
+
+# D. Priority Order
+
+Entities displayed in structured order:
+
+1. Person
+2. Organization
+3. Location
+4. Date
+5. Money
+   etc.
+
+---
+
+# Step 7: Sample Texts
+
+Function:
+
+```python id="jlwm9n"
+sample_texts()
+```
+
+Contains predefined example articles:
+
+* technology article
+* finance article
+* historical article
+
+---
+
+# Technology Article Example
+
+Contains entities like:
+
+* <entity>Apple</entity>
+* <entity>Steve Jobs</entity>
+* <entity>Microsoft</entity>
+* <entity>California</entity>
+
+---
+
+# Finance Article Example
+
+Contains:
+
+* <entity>Elon Musk</entity>
+* <entity>Tesla</entity>
+* <entity>JPMorgan Chase</entity>
+
+---
+
+# Historical Article Example
+
+Contains:
+
+* <entity>Winston Churchill</entity>
+* <entity>Franklin D. Roosevelt</entity>
+* <entity>World War II</entity>
+
+---
+
+# Step 8: Main Function
+
+```python id="jlwm9o"
+main()
+```
+
+Controls entire workflow.
+
+---
+
+# Main Workflow
+
+---
+
+# A. Load SpaCy Model
+
+```python id="jlwm9p"
+nlp = load_spacy_model()
+```
+
+---
+
+# B. Load Sample Texts
+
+```python id="jlwm9q"
+samples = sample_texts()
+```
+
+---
+
+# C. Process Each Sample
+
+Loop:
+
+```python id="jlwm9r"
+for sample_name, text in samples.items()
+```
+
+---
+
+# D. Clean Text
+
+```python id="jlwm9s"
+' '.join(text.split())
+```
+
+Removes extra spaces/newlines.
+
+---
+
+# E. Extract Entities
+
+```python id="jlwm9t"
+entities = extract_entities(nlp, text)
+```
+
+---
+
+# F. Display Results
+
+```python id="jlwm9u"
+display_results()
+```
+
+Shows formatted NER output.
+
+---
+
+# Step 9: Interactive Mode
+
+The system allows user input:
+
+```python id="jlwm9v"
+user_input = input("Enter text:")
+```
+
+User can enter custom sentences for NER analysis.
+
+---
+
+# Exit Condition
+
+```python id="jlwm9w"
+if user_input.lower() == 'quit'
+```
+
+Typing:
+
+```python id="jlwm9x"
+quit
+```
+
+exits program.
+
+---
+
+# Example Execution
+
+Input:
+
+```python id="jlwm9y"
+"Microsoft invested $2 billion in OpenAI in 2023."
+```
+
+Possible Output:
+
+| Entity     | Type           |
+| ---------- | -------------- |
+| Microsoft  | Organization   |
+| $2 billion | Monetary Value |
+| OpenAI     | Organization   |
+| 2023       | Date           |
+
+---
+
+# NLP Concepts Learned
+
+This practical teaches:
+
+---
+
+# 1. Named Entity Recognition
+
+Automatic extraction of important entities.
+
+---
+
+# 2. Pretrained NLP Models
+
+Using SpaCy pretrained pipelines.
+
+---
+
+# 3. Information Extraction
+
+Extracting structured data from unstructured text.
+
+---
+
+# 4. Entity Categorization
+
+Grouping entities by semantic meaning.
+
+---
+
+# 5. Interactive NLP Systems
+
+Accepting live user input.
+
+---
+
+# Important SpaCy Pipeline Concept
+
+SpaCy internally performs:
+
+1. Tokenization
+2. POS tagging
+3. Dependency parsing
+4. Entity recognition
+
+before generating final entities.
+
+---
+
+# Advantages of SpaCy
+
+| Advantage        | Explanation         |
+| ---------------- | ------------------- |
+| Fast             | Optimized in Cython |
+| Accurate         | Pretrained models   |
+| Easy to use      | Simple API          |
+| Production-ready | Used in industry    |
+
+---
+
+# Expected Output
+
+The program produces:
+
+---
+
+# 1. Extracted Entities
+
+Grouped by:
+
+* person
+* organization
+* location
+* dates
+* money
+
+---
+
+# 2. Structured Display
+
+Readable formatted output.
+
+---
+
+# 3. Interactive User Analysis
+
+Allows custom text testing.
+
+---
+
+# Real-World Importance
+
+NER is foundational in:
+
+* Retrieval systems
+* RAG pipelines
+* Knowledge graphs
+* Document AI
+* Intelligent search systems
+
+Even modern LLM pipelines use NER concepts for:
+
+* grounding
+* metadata extraction
+* information retrieval
+
+---
+
+# Short Viva Explanation (Easy to Speak)
+
+You can say this in viva:
+
+> “This practical implements a Named Entity Recognition system using SpaCy. The system extracts entities like person names, organizations, locations, dates, and monetary values from text documents. SpaCy’s pretrained English NLP model is used for entity detection. The program processes sample articles and also supports interactive user input for real-time NER analysis. The aim is to understand information extraction techniques used in modern NLP systems.”

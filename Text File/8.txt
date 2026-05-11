@@ -1,0 +1,856 @@
+# PRACTICAL 9 — Topic Modelling & Document Clustering
+
+This practical is about:
+
+* Finding hidden topics from documents
+* Grouping similar documents together
+
+using NLP and Machine Learning techniques.
+
+The practical uses:
+
+* LDA (Latent Dirichlet Allocation)
+* NMF (Non-negative Matrix Factorization)
+* K-Means Clustering
+* PCA
+* t-SNE
+
+---
+
+# AIM OF THE PRACTICAL
+
+The main aim is:
+
+* To identify hidden topics from text documents
+* To cluster similar documents together
+* To convert text into vectors using TF and TF-IDF
+* To visualize document clusters
+* To understand unsupervised learning in NLP
+
+---
+
+# WHAT IS TOPIC MODELLING?
+
+Topic Modelling means:
+
+> Automatically discovering hidden themes/topics from large text collections.
+
+Example:
+
+Suppose news articles contain:
+
+* cricket
+* football
+* elections
+* movies
+
+The model automatically finds topics like:
+
+```text id="bb8sln"
+Sports
+Politics
+Entertainment
+```
+
+without labels.
+
+---
+
+# WHAT IS DOCUMENT CLUSTERING?
+
+Document clustering means:
+
+> Grouping similar documents together automatically.
+
+Example:
+
+All sports articles go into one cluster.
+
+All politics articles go into another cluster.
+
+---
+
+# WHAT THIS PRACTICAL DOES
+
+This program:
+
+1. Loads news articles dataset
+2. Converts text into vectors
+3. Extracts hidden topics using LDA & NMF
+4. Groups similar documents using K-Means
+5. Reduces dimensions using PCA & t-SNE
+6. Visualizes clusters using graphs
+
+---
+
+# COMPLETE WORKING FLOW
+
+# Step 1 — Import Libraries
+
+Libraries used:
+
+```python id="ulxpkv"
+pandas
+numpy
+matplotlib
+sklearn
+```
+
+---
+
+# PURPOSE OF LIBRARIES
+
+| Library    | Purpose              |
+| ---------- | -------------------- |
+| pandas     | Data loading         |
+| numpy      | Numerical operations |
+| matplotlib | Plotting graphs      |
+| sklearn    | ML algorithms        |
+
+---
+
+# Step 2 — Load Dataset
+
+Function:
+
+```python id="vcnjrm"
+load_data()
+```
+
+# AIM
+
+Load news article dataset.
+
+---
+
+# DATASET USED
+
+Dataset:
+
+```text id="xnhl3n"
+News_Category_Dataset_v3.json
+```
+
+Contains:
+
+* headlines
+* short descriptions
+* news categories
+
+---
+
+# THIS CODE LOADS DATA
+
+```python id="xlfn4k"
+pd.read_json(filepath, lines=True)
+```
+
+Reads JSON dataset.
+
+---
+
+# COMBINE TEXT FIELDS
+
+```python id="4l0f8h"
+df['text'] = df['headline'] + " " + df['short_description']
+```
+
+Merges headline + description into one text.
+
+Example:
+
+```text id="zy1v9s"
+Headline:
+India wins match
+
+Description:
+Virat Kohli scored century
+```
+
+Combined text:
+
+```text id="7qt7oa"
+India wins match Virat Kohli scored century
+```
+
+---
+
+# SAMPLE DATA
+
+```python id="nchq0y"
+df.sample(sample_size)
+```
+
+Randomly selects 2000 documents.
+
+---
+
+# WHY SAMPLING?
+
+Because:
+
+* large datasets take more time
+* easier for demonstration
+
+---
+
+# Step 3 — Feature Extraction
+
+The practical uses:
+
+1. Count Vectorizer (TF)
+2. TF-IDF Vectorizer
+
+---
+
+# WHAT IS VECTORIZATION?
+
+Converting text into numerical vectors.
+
+Computers cannot understand text directly.
+
+---
+
+# 1. COUNT VECTORIZER (TF)
+
+Code:
+
+```python id="1dqwx8"
+CountVectorizer()
+```
+
+# AIM
+
+Convert documents into word-frequency matrix.
+
+---
+
+# HOW IT WORKS
+
+Example document:
+
+```text id="bsov6w"
+machine learning is powerful
+```
+
+Vector:
+
+```text id="7rt9z8"
+machine → 1
+learning → 1
+powerful → 1
+```
+
+---
+
+# THIS CODE DOES IT
+
+```python id="2x6nsr"
+tf_vectorizer = CountVectorizer(
+    max_df=0.95,
+    min_df=2,
+    max_features=no_features,
+    stop_words='english'
+)
+```
+
+---
+
+# EXPLANATION OF PARAMETERS
+
+## max_df=0.95
+
+Ignore words appearing in more than 95% documents.
+
+Very common words are less useful.
+
+---
+
+## min_df=2
+
+Ignore rare words appearing only once.
+
+---
+
+## max_features=1000
+
+Use top 1000 important words.
+
+---
+
+## stop_words='english'
+
+Remove common words like:
+
+```text id="s1cfv2"
+the, is, are
+```
+
+---
+
+# CREATE TF MATRIX
+
+```python id="n4xezf"
+tf = tf_vectorizer.fit_transform(documents)
+```
+
+Creates document-word frequency matrix.
+
+---
+
+# 2. TF-IDF VECTORIZER
+
+Code:
+
+```python id="k6ikzv"
+TfidfVectorizer()
+```
+
+# AIM
+
+Assign importance score to words.
+
+---
+
+# DIFFERENCE BETWEEN TF AND TF-IDF
+
+| TF               | TF-IDF              |
+| ---------------- | ------------------- |
+| counts frequency | measures importance |
+| simple counting  | weighted counting   |
+
+---
+
+# EXAMPLE
+
+Word:
+
+```text id="1jpnq7"
+the
+```
+
+appears everywhere → low importance.
+
+Word:
+
+```text id="y4v65j"
+election
+```
+
+appears only in politics articles → high importance.
+
+---
+
+# Step 4 — Topic Modelling using LDA
+
+Code:
+
+```python id="7djlwm"
+LatentDirichletAllocation()
+```
+
+# AIM
+
+Find hidden topics in documents.
+
+---
+
+# WHAT IS LDA?
+
+LDA means:
+
+# Latent Dirichlet Allocation
+
+It is a probabilistic topic modelling algorithm.
+
+---
+
+# HOW LDA WORKS
+
+LDA assumes:
+
+1. Each document contains multiple topics
+2. Each topic contains multiple words
+
+---
+
+# EXAMPLE
+
+News Article:
+
+```text id="72nrxu"
+Virat Kohli scored century in World Cup
+```
+
+LDA identifies topic:
+
+```text id="1s1g93"
+Sports
+```
+
+because words:
+
+* Kohli
+* century
+* World Cup
+
+appear together frequently.
+
+---
+
+# THIS CODE TRAINS LDA
+
+```python id="k3q8y6"
+lda = LatentDirichletAllocation(
+    n_components=no_topics,
+    max_iter=5,
+    learning_method='online'
+)
+```
+
+---
+
+# EXPLANATION OF PARAMETERS
+
+## n_components=no_topics
+
+Number of topics.
+
+Example:
+
+```text id="1b3x1m"
+5 topics
+```
+
+---
+
+## max_iter=5
+
+Training iterations.
+
+---
+
+## learning_method='online'
+
+Updates model incrementally.
+
+Efficient for large data.
+
+---
+
+# DISPLAY TOPICS
+
+Function:
+
+```python id="prkvv4"
+display_topics()
+```
+
+Prints important words in each topic.
+
+Example:
+
+```text id="ltl7rn"
+Topic 1:
+cricket match player world cup
+```
+
+---
+
+# Step 5 — Topic Modelling using NMF
+
+Code:
+
+```python id="9jq6jd"
+NMF()
+```
+
+# AIM
+
+Extract topics using matrix factorization.
+
+---
+
+# WHAT IS NMF?
+
+NMF means:
+
+# Non-negative Matrix Factorization
+
+It decomposes document matrix into:
+
+1. Topic matrix
+2. Word matrix
+
+---
+
+# WHY NON-NEGATIVE?
+
+Because word frequencies cannot be negative.
+
+---
+
+# HOW NMF WORKS
+
+Suppose:
+
+```text id="2c8e7q"
+sports documents
+```
+
+contain:
+
+* cricket
+* football
+* player
+
+NMF groups these words into one topic.
+
+---
+
+# THIS CODE DOES IT
+
+```python id="3ql7ww"
+nmf = NMF(
+    n_components=no_topics,
+    init='nndsvd'
+)
+```
+
+---
+
+# DIFFERENCE BETWEEN LDA & NMF
+
+| LDA                  | NMF                  |
+| -------------------- | -------------------- |
+| probabilistic model  | matrix factorization |
+| works well on counts | works well on TF-IDF |
+| statistical approach | algebraic approach   |
+
+---
+
+# Step 6 — Document Clustering using K-Means
+
+Code:
+
+```python id="m2a1d2"
+KMeans()
+```
+
+# AIM
+
+Group similar documents together.
+
+---
+
+# WHAT IS K-MEANS?
+
+K-Means is an unsupervised clustering algorithm.
+
+It divides data into K groups.
+
+---
+
+# HOW K-MEANS WORKS
+
+Steps:
+
+1. Select cluster centers
+2. Assign nearest documents
+3. Update centers
+4. Repeat until convergence
+
+---
+
+# THIS CODE DOES IT
+
+```python id="5nv7kl"
+km = KMeans(n_clusters=num_clusters)
+```
+
+---
+
+# EXAMPLE
+
+Cluster 1:
+
+```text id="l59p9l"
+sports articles
+```
+
+Cluster 2:
+
+```text id="8wql9h"
+politics articles
+```
+
+---
+
+# GET CLUSTER LABELS
+
+```python id="dylwbf"
+clusters = km.labels_
+```
+
+Each document gets cluster number.
+
+---
+
+# Step 7 — Dimensionality Reduction
+
+High-dimensional TF-IDF vectors are difficult to visualize.
+
+So we reduce dimensions to 2D.
+
+The practical uses:
+
+1. PCA
+2. t-SNE
+
+---
+
+# 1. PCA
+
+Code:
+
+```python id="m0o10g"
+PCA()
+```
+
+# AIM
+
+Reduce dimensions while preserving variance.
+
+---
+
+# WHAT IS PCA?
+
+PCA means:
+
+# Principal Component Analysis
+
+It converts large-dimensional data into smaller dimensions.
+
+---
+
+# HOW PCA WORKS
+
+Suppose data has:
+
+```text id="y8x4kr"
+1000 features
+```
+
+PCA reduces to:
+
+```text id="gb40lm"
+2 features
+```
+
+while keeping important information.
+
+---
+
+# THIS CODE DOES IT
+
+```python id="5x7hpc"
+pca = PCA(n_components=2)
+```
+
+---
+
+# 2. t-SNE
+
+Code:
+
+```python id="2q3rxx"
+TSNE()
+```
+
+# AIM
+
+Visualize complex clusters better.
+
+---
+
+# WHAT IS t-SNE?
+
+t-SNE means:
+
+# t-Distributed Stochastic Neighbor Embedding
+
+Used for visualizing high-dimensional data.
+
+---
+
+# WHY t-SNE?
+
+Because:
+
+* preserves local structure
+* shows clusters clearly
+
+Very popular for NLP embeddings visualization.
+
+---
+
+# THIS CODE DOES IT
+
+```python id="a4d7sr"
+tsne = TSNE(n_components=2)
+```
+
+---
+
+# Step 8 — Visualization
+
+The code plots clustering graphs.
+
+---
+
+# PCA GRAPH
+
+```python id="e8t0g8"
+plt.scatter(pca_result[:,0], pca_result[:,1])
+```
+
+Shows clusters in 2D PCA space.
+
+---
+
+# t-SNE GRAPH
+
+```python id="g5m7jc"
+plt.scatter(tsne_result[:,0], tsne_result[:,1])
+```
+
+Shows clusters in t-SNE space.
+
+---
+
+# COLOR REPRESENTS CLUSTERS
+
+Different colors = different document groups.
+
+---
+
+# SAVE VISUALIZATION
+
+```python id="c3n5qt"
+plt.savefig()
+```
+
+Saves graph image.
+
+---
+
+# MAIN EXECUTION FLOW
+
+# 1. Load dataset
+
+```python id="q0r7dr"
+documents = load_data()
+```
+
+---
+
+# 2. Create TF & TF-IDF matrices
+
+```python id="cz57jq"
+fit_transform()
+```
+
+---
+
+# 3. Train LDA
+
+```python id="93x0gr"
+LatentDirichletAllocation()
+```
+
+---
+
+# 4. Train NMF
+
+```python id="xj0m2j"
+NMF()
+```
+
+---
+
+# 5. Perform K-Means clustering
+
+```python id="i4n56p"
+KMeans()
+```
+
+---
+
+# 6. Reduce dimensions
+
+```python id="vvz3ul"
+PCA()
+TSNE()
+```
+
+---
+
+# 7. Plot graphs
+
+```python id="kg5n66"
+plt.scatter()
+```
+
+---
+
+# IMPORTANT MACHINE LEARNING CONCEPTS USED
+
+| Concept                  | Purpose                 |
+| ------------------------ | ----------------------- |
+| Topic Modelling          | Hidden topic extraction |
+| TF-IDF                   | Text vectorization      |
+| Clustering               | Group similar documents |
+| Dimensionality Reduction | Visualization           |
+| Unsupervised Learning    | Learning without labels |
+
+---
+
+# OUTPUT OF PRACTICAL
+
+The system can:
+
+✅ Extract hidden topics
+✅ Group similar documents
+✅ Visualize clusters
+✅ Perform unsupervised NLP analysis
+
+---
+
+# LIMITATIONS
+
+This system:
+
+❌ Topics may not always be meaningful
+❌ Clustering depends on vector quality
+❌ High computation for large datasets
+❌ t-SNE is slow for huge data
+
+---
+
+# REAL-WORLD APPLICATIONS
+
+Used in:
+
+* News categorization
+* Search engines
+* Recommendation systems
+* Customer feedback analysis
+* Social media analysis
+
+---
+
+# FINAL VIVA SUMMARY
+
+You can say this in viva:
+
+> “This practical implements topic modelling and document clustering using NLP and unsupervised machine learning techniques. The documents are converted into TF and TF-IDF vectors. LDA and NMF are used to extract hidden topics, while K-Means clustering groups similar documents together. PCA and t-SNE are used for dimensionality reduction and visualization of document clusters.”

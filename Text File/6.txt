@@ -1,0 +1,670 @@
+# PRACTICAL 6 — Neural Machine Translation System
+
+This practical is about building a simple **Neural Machine Translation (NMT) system** for:
+
+* English → Hindi translation
+* Hindi → English translation
+
+using **Bigram-based Translation Mapping**. 
+
+---
+
+# AIM OF THE PRACTICAL
+
+The main aim is:
+
+* To create a language translation system
+* To translate English sentences into Hindi
+* To translate Hindi sentences into English
+* To understand how machine translation works
+* To use **Bigrams** for translation mapping
+* To evaluate semantic correctness of translations
+
+---
+
+# WHAT IS MACHINE TRANSLATION?
+
+Machine Translation means:
+
+> Automatically converting text from one language to another using NLP techniques.
+
+Example:
+
+```text id="e9zjlwm"
+English: Hello World
+Hindi: नमस्ते दुनिया
+```
+
+---
+
+# WHAT THIS PRACTICAL DOES
+
+This program:
+
+1. Loads English-Hindi sentence pairs
+2. Preprocesses text
+3. Creates bigrams
+4. Learns translation mappings
+5. Translates English ↔ Hindi
+6. Evaluates translation quality
+
+---
+
+# COMPLETE WORKING FLOW
+
+# Step 1 — Load Dataset
+
+Function:
+
+```python id="ux2u6o"
+load_sample_data()
+```
+
+This function stores parallel sentences.
+
+Example:
+
+```python id="fef0sg"
+("hello world", "नमस्ते दुनिया")
+```
+
+This means:
+
+```text id="8vylif"
+English sentence ↔ Hindi sentence
+```
+
+This dataset is called:
+
+# Parallel Corpus
+
+---
+
+# WHAT IS PARALLEL CORPUS?
+
+A parallel corpus contains:
+
+* same sentence in two languages
+
+Example:
+
+| English      | Hindi         |
+| ------------ | ------------- |
+| hello world  | नमस्ते दुनिया |
+| good morning | सुप्रभात      |
+
+Used for learning translation relationships.
+
+---
+
+# Step 2 — Text Preprocessing
+
+Function:
+
+```python id="vnl9xg"
+preprocess_text()
+```
+
+# AIM
+
+Clean text before processing.
+
+---
+
+# WHAT HAPPENS IN PREPROCESSING?
+
+The code:
+
+1. Converts text to lowercase
+2. Removes special characters
+3. Splits sentence into words
+
+---
+
+# THIS CODE DOES IT
+
+```python id="q4q6fp"
+text = text.lower()
+```
+
+Converts:
+
+```text id="t3h6wr"
+HELLO → hello
+```
+
+---
+
+```python id="e56cfy"
+re.sub(r'[^\w\s]', '', text)
+```
+
+Removes punctuation.
+
+Example:
+
+```text id="ak9fj5"
+hello! → hello
+```
+
+---
+
+```python id="i2icq8"
+word_tokenize(text)
+```
+
+Splits sentence into tokens.
+
+Example:
+
+```text id="wn6kvz"
+"how are you"
+↓
+["how", "are", "you"]
+```
+
+---
+
+# WHAT IS TOKENIZATION?
+
+Tokenization means:
+
+> Breaking sentence into smaller words/tokens.
+
+---
+
+# Step 3 — Bigram Extraction
+
+Function:
+
+```python id="i65ypu"
+extract_bigrams()
+```
+
+# AIM
+
+Create word pairs from sentence.
+
+---
+
+# WHAT IS A BIGRAM?
+
+Bigram = combination of 2 consecutive words.
+
+Example:
+
+Sentence:
+
+```text id="6j9ub1"
+how are you
+```
+
+Bigrams:
+
+```text id="rt18v5"
+(how, are)
+(are, you)
+```
+
+---
+
+# HOW CODE DOES IT
+
+```python id="i5v7hx"
+bigram = (tokens[i], tokens[i + 1])
+```
+
+---
+
+# WHY BIGRAMS ARE USED?
+
+Because:
+
+* single word may not give full meaning
+* pair of words provides better context
+
+Example:
+
+```text id="3r0j6r"
+good morning
+```
+
+is more meaningful than:
+
+```text id="2t5x5h"
+good
+morning
+```
+
+separately.
+
+---
+
+# Step 4 — Training Translation Model
+
+Function:
+
+```python id="1xns75"
+train()
+```
+
+# AIM
+
+Learn relationships between English and Hindi bigrams.
+
+---
+
+# HOW TRAINING WORKS
+
+For every English-Hindi sentence pair:
+
+1. Tokenize both sentences
+2. Extract bigrams
+3. Store mappings
+
+Example:
+
+```text id="q3mshs"
+English:
+good morning
+
+Hindi:
+सुप्रभात
+```
+
+The system learns:
+
+```text id="32rj57"
+(good, morning) → सुप्रभात
+```
+
+---
+
+# IMPORTANT DATA STRUCTURES
+
+```python id="zj6nzz"
+self.en_hi_bigrams
+```
+
+Stores:
+
+```text id="48um8m"
+English bigram → Hindi translation
+```
+
+---
+
+```python id="9x6gxu"
+self.hi_en_bigrams
+```
+
+Stores:
+
+```text id="0q8bwy"
+Hindi bigram → English translation
+```
+
+---
+
+# VOCABULARY COUNTERS
+
+```python id="nwdw4t"
+self.en_vocab
+self.hi_vocab
+```
+
+Count frequency of words.
+
+Example:
+
+```text id="w3tqk5"
+hello → 5 times
+```
+
+---
+
+# Step 5 — Translation Process
+
+# English → Hindi Translation
+
+Function:
+
+```python id="ddajp4"
+translate_en_to_hi()
+```
+
+---
+
+# HOW IT WORKS
+
+Suppose user enters:
+
+```text id="j7bfmo"
+hello world
+```
+
+Process:
+
+1. Preprocess text
+2. Extract bigrams
+3. Search matching translation
+4. Return Hindi sentence
+
+Output:
+
+```text id="1ppj5u"
+नमस्ते दुनिया
+```
+
+---
+
+# THIS CODE DOES IT
+
+```python id="3hycbx"
+if english_text.lower() == en_sent.lower():
+    return hi_sent
+```
+
+If exact sentence found,
+direct translation is returned.
+
+---
+
+# OTHERWISE BIGRAM SEARCH IS USED
+
+```python id="faj6xg"
+if bigram in self.en_hi_bigrams
+```
+
+Searches matching bigram translation.
+
+---
+
+# MOST COMMON TRANSLATION IS SELECTED
+
+```python id="9x7dw7"
+best_translation = max(
+    Counter(candidates).items(),
+    key=lambda x: x[1]
+)[0]
+```
+
+---
+
+# Hindi → English Translation
+
+Function:
+
+```python id="9zn8tm"
+translate_hi_to_en()
+```
+
+Works exactly same but reverse direction.
+
+---
+
+# EXAMPLE FLOW
+
+Input:
+
+```text id="kxyj5q"
+आप कैसे हैं
+```
+
+Process:
+
+1. Tokenize Hindi text
+2. Extract bigrams
+3. Search English mappings
+4. Return translation
+
+Output:
+
+```text id="c0y2n0"
+how are you
+```
+
+---
+
+# Step 6 — Semantic Analysis
+
+Function:
+
+```python id="99yyh6"
+analyze_semantic_correctness()
+```
+
+# AIM
+
+Check translation quality.
+
+---
+
+# WHAT IS SEMANTIC CORRECTNESS?
+
+Semantic correctness means:
+
+> How close translated sentence meaning is to original meaning.
+
+---
+
+# METRICS USED
+
+The program uses:
+
+1. Jaccard Similarity
+2. Length Ratio
+3. Reference Overlap
+4. Semantic Score
+
+---
+
+# 1. JACCARD SIMILARITY
+
+Measures common words between sentences.
+
+Formula:
+
+Jaccard\ Similarity = \frac{Common\ Words}{Total\ Unique\ Words}
+
+---
+
+# EXAMPLE
+
+Sentence 1:
+
+```text id="7bh7nw"
+machine learning
+```
+
+Sentence 2:
+
+```text id="vtgb9n"
+learning machine
+```
+
+Many common words exist.
+
+So similarity becomes high.
+
+---
+
+# 2. LENGTH RATIO
+
+Checks whether translated sentence length is reasonable.
+
+Formula:
+
+Length\ Ratio = \frac{Smaller\ Length}{Larger\ Length}
+
+---
+
+# 3. REFERENCE OVERLAP
+
+Checks overlap between:
+
+* translated sentence
+* reference sentence
+
+---
+
+# 4. SEMANTIC SCORE
+
+Final combined score.
+
+Formula:
+
+Semantic\ Score = (0.4 \times Jaccard) + (0.3 \times LengthRatio) + (0.3 \times ReferenceOverlap)
+
+---
+
+# Step 7 — Bigram Analysis
+
+The program analyzes:
+
+* most common English bigrams
+* most common Hindi bigrams
+
+Example:
+
+```text id="mjlwm5"
+(good, morning)
+(how, are)
+```
+
+This helps understand language patterns.
+
+---
+
+# Step 8 — Interactive Translation Mode
+
+The program provides menu:
+
+```text id="mt6i2f"
+1. English → Hindi
+2. Hindi → English
+3. Exit
+```
+
+User can continuously translate sentences.
+
+---
+
+# MAIN EXECUTION FLOW
+
+# 1. Initialize model
+
+```python id="0v0f8n"
+model = BigramTranslationModel()
+```
+
+---
+
+# 2. Load dataset
+
+```python id="1ezn89"
+parallel_corpus = model.load_sample_data()
+```
+
+---
+
+# 3. Train model
+
+```python id="t1c12x"
+model.train(parallel_corpus)
+```
+
+---
+
+# 4. Translate test sentences
+
+```python id="5n2mnr"
+model.translate_en_to_hi()
+```
+
+---
+
+# 5. Evaluate semantic correctness
+
+```python id="h20vkh"
+analyze_semantic_correctness()
+```
+
+---
+
+# 6. Interactive translation
+
+```python id="8v8jdb"
+while True:
+```
+
+Runs continuously until exit.
+
+---
+
+# IMPORTANT LIBRARIES USED
+
+| Library     | Purpose                   |
+| ----------- | ------------------------- |
+| nltk        | NLP processing            |
+| re          | Text cleaning             |
+| numpy       | Mathematical calculations |
+| collections | Counters & mappings       |
+| json        | Dataset handling          |
+
+---
+
+# IMPORTANT NLP CONCEPTS USED
+
+| Concept             | Purpose                      |
+| ------------------- | ---------------------------- |
+| Tokenization        | Split sentence into words    |
+| Bigram              | Pair of consecutive words    |
+| Parallel Corpus     | English-Hindi sentence pairs |
+| Translation Mapping | Language conversion          |
+| Semantic Analysis   | Translation quality checking |
+
+---
+
+# OUTPUT OF PRACTICAL
+
+The system can:
+
+✅ Translate English → Hindi
+✅ Translate Hindi → English
+✅ Learn bigram mappings
+✅ Analyze translation quality
+✅ Work interactively
+
+---
+
+# LIMITATIONS
+
+This system:
+
+❌ Uses simple bigram matching
+❌ Cannot understand deep grammar
+❌ Limited dataset
+❌ Not as powerful as Google Translate
+❌ Translation quality depends on training data
+
+---
+
+# DIFFERENCE FROM REAL NEURAL MACHINE TRANSLATION
+
+Real NMT systems use:
+
+* Transformers
+* Attention mechanism
+* Deep learning
+* Large datasets
+
+This practical is a simplified educational version.
+
+---
+
+# FINAL VIVA SUMMARY
+
+You can say this in viva:
+
+> “This practical implements a simple Neural Machine Translation system for English-Hindi and Hindi-English translation using bigram-based mapping. The system preprocesses text, extracts bigrams, learns translation relationships from parallel corpora, and performs translation by matching bigram patterns. Translation quality is evaluated using semantic similarity metrics such as Jaccard similarity, reference overlap, and semantic score.” 

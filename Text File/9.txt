@@ -1,0 +1,817 @@
+# PRACTICAL 9 — Automated Resume Reranking System using NLP & Sentence Similarity
+
+This practical is about building an **AI-powered Resume Screening System** that automatically ranks resumes according to how well they match a Job Description (JD). 
+
+The system uses:
+
+* NLP (Natural Language Processing)
+* Sentence Transformers
+* Semantic Similarity
+* Cosine Similarity
+* Skill Matching
+* Keyword Matching
+
+---
+
+# AIM OF THE PRACTICAL
+
+The main aim is:
+
+* To automate resume screening
+* To compare resumes with a job description
+* To rank candidates based on relevance
+* To use NLP and sentence embeddings
+* To reduce manual recruiter effort
+
+---
+
+# WHAT IS RESUME RERANKING?
+
+Resume reranking means:
+
+> Automatically sorting resumes from best candidate to worst candidate based on job requirements.
+
+Example:
+
+If job requires:
+
+```text id="d9d8sk"
+Python, React, AWS
+```
+
+Candidate having these skills gets higher rank.
+
+---
+
+# WHAT THIS PRACTICAL DOES
+
+This program:
+
+1. Reads Job Description
+2. Reads resumes
+3. Cleans text
+4. Extracts skills & keywords
+5. Converts text into embeddings
+6. Calculates semantic similarity
+7. Calculates skill match
+8. Calculates keyword match
+9. Computes final weighted score
+10. Ranks candidates
+11. Generates analytics dashboard
+
+---
+
+# COMPLETE WORKING FLOW
+
+# Step 1 — Import Libraries
+
+Libraries used:
+
+```python id="vv7c26"
+pandas
+numpy
+sklearn
+nltk
+sentence_transformers
+```
+
+---
+
+# PURPOSE OF LIBRARIES
+
+| Library               | Purpose              |
+| --------------------- | -------------------- |
+| pandas                | Data handling        |
+| numpy                 | Numerical operations |
+| nltk                  | NLP preprocessing    |
+| sklearn               | Cosine similarity    |
+| sentence_transformers | Semantic embeddings  |
+| matplotlib            | Visualization        |
+
+---
+
+# Step 2 — Sentence Transformer Model
+
+Code:
+
+```python id="g1ngk8"
+SentenceTransformer('all-MiniLM-L6-v2')
+```
+
+# AIM
+
+Convert text into semantic embeddings.
+
+---
+
+# WHAT IS SENTENCE TRANSFORMER?
+
+Sentence Transformer is a deep learning model that converts sentences into vectors.
+
+It captures:
+
+* meaning
+* context
+* semantic relationships
+
+---
+
+# WHAT ARE EMBEDDINGS?
+
+Embeddings are numerical vector representations of text.
+
+Example:
+
+```text id="qv5j0v"
+"Python developer"
+↓
+[0.12, 0.44, 0.98, ...]
+```
+
+---
+
+# WHY EMBEDDINGS?
+
+Because computers compare numbers better than text.
+
+Embeddings preserve semantic meaning.
+
+---
+
+# Step 3 — Text Parsing & Cleaning
+
+Function:
+
+```python id="bgfngv"
+parse_text()
+```
+
+# AIM
+
+Clean text before processing.
+
+---
+
+# THIS CODE DOES IT
+
+```python id="jlwmga"
+text.lower()
+```
+
+Converts text to lowercase.
+
+---
+
+```python id="0of0hr"
+re.sub()
+```
+
+Removes:
+
+* punctuation
+* special symbols
+* extra spaces
+
+---
+
+# WHY CLEAN TEXT?
+
+To improve NLP accuracy.
+
+Example:
+
+```text id="zq9d76"
+Python!!!
+↓
+python
+```
+
+---
+
+# Step 4 — Skill Extraction
+
+Function:
+
+```python id="4f7k33"
+extract_skills()
+```
+
+# AIM
+
+Identify technical skills from resume/JD.
+
+---
+
+# HOW IT WORKS
+
+The code contains predefined skill dictionary.
+
+Example:
+
+```python id="0i7k3j"
+'python', 'react', 'aws'
+```
+
+The system searches these skills inside resume.
+
+---
+
+# SKILL CATEGORIES
+
+| Category     | Skills          |
+| ------------ | --------------- |
+| Programming  | Python, Java    |
+| Web          | React, Flask    |
+| Database     | SQL, MongoDB    |
+| Cloud        | AWS, Docker     |
+| Data Science | NLP, TensorFlow |
+
+---
+
+# EXAMPLE
+
+Resume:
+
+```text id="0lzw4m"
+Worked on Python and React projects
+```
+
+Extracted skills:
+
+```text id="p0kw1d"
+python, react
+```
+
+---
+
+# Step 5 — Keyword Extraction
+
+Function:
+
+```python id="6dlcc7"
+extract_keywords()
+```
+
+# AIM
+
+Find most important words.
+
+---
+
+# HOW IT WORKS
+
+Steps:
+
+1. Tokenize text
+2. Remove stopwords
+3. Count word frequencies
+4. Select top keywords
+
+---
+
+# WHAT IS TOKENIZATION?
+
+Breaking text into words.
+
+Example:
+
+```text id="gvphtk"
+"Machine learning engineer"
+↓
+["machine", "learning", "engineer"]
+```
+
+---
+
+# WHAT ARE STOPWORDS?
+
+Common words like:
+
+```text id="r2g1ep"
+the, is, are
+```
+
+They are removed because they carry less meaning.
+
+---
+
+# Step 6 — Generate Job Description Embedding
+
+Function:
+
+```python id="j2wjlwm"
+generate_jd_embedding()
+```
+
+# AIM
+
+Convert Job Description into semantic vector.
+
+---
+
+# HOW IT WORKS
+
+Example JD:
+
+```text id="0wwm47"
+Need Python and React developer
+```
+
+Converted into embedding vector.
+
+This vector becomes reference for comparison.
+
+---
+
+# Step 7 — Add Resume
+
+Function:
+
+```python id="mjlwmg"
+add_resume()
+```
+
+# AIM
+
+Process each resume.
+
+---
+
+# WHAT HAPPENS?
+
+For every resume:
+
+1. Clean text
+2. Extract skills
+3. Extract keywords
+4. Generate embedding
+5. Store resume information
+
+---
+
+# RESUME DATA STORED
+
+```python id="50hyzj"
+resume_data = {
+    embedding,
+    skills,
+    keywords
+}
+```
+
+---
+
+# Step 8 — Semantic Similarity
+
+Function:
+
+```python id="q89k7s"
+calculate_similarity()
+```
+
+# AIM
+
+Measure similarity between resume and job description.
+
+---
+
+# HOW IT WORKS
+
+Uses:
+
+```python id="n2u6iw"
+cosine_similarity()
+```
+
+---
+
+# WHAT IS COSINE SIMILARITY?
+
+Measures angle similarity between vectors.
+
+Formula:
+
+Cosine\ Similarity = \frac{A \cdot B}{||A|| ||B||}
+
+---
+
+# SIMILARITY RANGE
+
+| Score | Meaning              |
+| ----- | -------------------- |
+| 1     | exactly similar      |
+| 0     | completely different |
+
+---
+
+# EXAMPLE
+
+JD:
+
+```text id="cjlwm0"
+Python developer
+```
+
+Resume:
+
+```text id="y9r1r8"
+Experienced Python engineer
+```
+
+High similarity score.
+
+---
+
+# WHY SEMANTIC SIMILARITY IS IMPORTANT?
+
+Because:
+
+* meaning matters
+* not exact word matching
+
+Example:
+
+```text id="50n7ys"
+developer
+engineer
+```
+
+Different words but similar meaning.
+
+---
+
+# Step 9 — Skill Match Score
+
+Function:
+
+```python id="8gqhyq"
+calculate_skill_match()
+```
+
+# AIM
+
+Check how many required skills candidate has.
+
+---
+
+# FORMULA
+
+Skill\ Match = \frac{Matching\ Skills}{Total\ JD\ Skills}
+
+---
+
+# EXAMPLE
+
+JD skills:
+
+```text id="uqo3n4"
+Python, AWS, React
+```
+
+Resume skills:
+
+```text id="ehl3n9"
+Python, React
+```
+
+Skill match:
+
+```text id="50t2if"
+2 / 3 = 0.67
+```
+
+---
+
+# Step 10 — Keyword Match Score
+
+Function:
+
+```python id="jnhx3q"
+calculate_keyword_match()
+```
+
+# AIM
+
+Measure overlap between JD keywords and resume keywords.
+
+---
+
+# EXAMPLE
+
+JD keywords:
+
+```text id="djlwm0"
+python, cloud, docker
+```
+
+Resume keywords:
+
+```text id="u5xj9u"
+python, docker
+```
+
+Keyword match becomes high.
+
+---
+
+# Step 11 — Final Weighted Score
+
+Function:
+
+```python id="i9rjlwm"
+rerank_resumes()
+```
+
+# AIM
+
+Combine all scores into final ranking score.
+
+---
+
+# WEIGHTS USED
+
+```python id="xk4f1x"
+semantic_similarity = 0.5
+skill_match = 0.3
+keyword_match = 0.2
+```
+
+---
+
+# FINAL SCORE FORMULA
+
+Final\ Score = (0.5 \times SemanticSimilarity) + (0.3 \times SkillMatch) + (0.2 \times KeywordMatch)
+
+---
+
+# WHY WEIGHTS ARE USED?
+
+Because:
+
+* semantic meaning is most important
+* skills are second important
+* keywords are additional support
+
+---
+
+# Step 12 — Resume Ranking
+
+The system sorts resumes:
+
+```python id="q0pjlwm"
+sorted(results, key=lambda x: x['final_score'])
+```
+
+Highest score gets Rank 1.
+
+---
+
+# Step 13 — Analytics Dashboard
+
+Function:
+
+```python id="5r2q0v"
+generate_analytics()
+```
+
+# AIM
+
+Provide recruiter insights.
+
+---
+
+# ANALYTICS GENERATED
+
+| Analytics          | Purpose           |
+| ------------------ | ----------------- |
+| Top candidates     | Best resumes      |
+| Average similarity | Overall quality   |
+| Skill gaps         | Missing skills    |
+| Score distribution | Candidate quality |
+
+---
+
+# SKILL GAP ANALYSIS
+
+Checks most commonly missing skills.
+
+Example:
+
+```text id="4k2c6v"
+Kubernetes missing in 3 resumes
+```
+
+---
+
+# Step 14 — Visualization
+
+Function:
+
+```python id="jlwmv0"
+visualize_results()
+```
+
+# AIM
+
+Generate graphical dashboard.
+
+---
+
+# VISUALIZATIONS CREATED
+
+## 1. Top Candidate Scores
+
+Bar chart of best candidates.
+
+---
+
+## 2. Score Breakdown
+
+Compares:
+
+* semantic score
+* skill score
+* keyword score
+
+---
+
+## 3. Score Distribution
+
+Histogram of candidate scores.
+
+---
+
+## 4. Candidate Categories
+
+Pie chart:
+
+* high score
+* medium score
+* low score
+
+---
+
+# Step 15 — Export Results
+
+The system exports:
+
+## CSV File
+
+```python id="m2l0kx"
+resume_ranking_results.csv
+```
+
+Contains ranking table.
+
+---
+
+## JSON File
+
+```python id="r1p3cv"
+resume_ranking_analytics.json
+```
+
+Contains analytics dashboard data.
+
+---
+
+# SAMPLE DATA USED
+
+The code creates:
+
+* 1 Job Description
+* 5 Sample Resumes
+
+Candidates include:
+
+* Alice Johnson
+* Bob Smith
+* Carol Williams
+* Emma Davis
+
+---
+
+# BEST CANDIDATE
+
+Candidates having:
+
+* Python
+* React
+* AWS
+* Docker
+* Kubernetes
+
+get highest rank.
+
+---
+
+# MAIN EXECUTION FLOW
+
+# 1. Initialize reranker
+
+```python id="j2j0zx"
+ResumeReranker()
+```
+
+---
+
+# 2. Generate JD embedding
+
+```python id="cjlwmg"
+generate_jd_embedding()
+```
+
+---
+
+# 3. Add resumes
+
+```python id="jlwmt0"
+add_resume()
+```
+
+---
+
+# 4. Calculate scores
+
+```python id="6o3w7m"
+calculate_similarity()
+```
+
+---
+
+# 5. Rerank candidates
+
+```python id="g7e3kp"
+rerank_resumes()
+```
+
+---
+
+# 6. Generate analytics
+
+```python id="m7j9gq"
+generate_analytics()
+```
+
+---
+
+# 7. Create visualizations
+
+```python id="d9w7rx"
+visualize_results()
+```
+
+---
+
+# IMPORTANT NLP & AI CONCEPTS USED
+
+| Concept             | Purpose                  |
+| ------------------- | ------------------------ |
+| NLP                 | Resume text processing   |
+| Sentence Embeddings | Semantic representation  |
+| Cosine Similarity   | Semantic comparison      |
+| Skill Extraction    | Technical skill matching |
+| Keyword Extraction  | Important word analysis  |
+| Ranking System      | Candidate sorting        |
+
+---
+
+# OUTPUT OF PRACTICAL
+
+The system can:
+
+✅ Rank resumes automatically
+✅ Match skills with JD
+✅ Measure semantic similarity
+✅ Generate recruiter analytics
+✅ Visualize candidate scores
+
+---
+
+# LIMITATIONS
+
+This system:
+
+❌ Depends on predefined skill list
+❌ Cannot fully understand human experience
+❌ May miss hidden skills
+❌ Requires good-quality resumes
+
+---
+
+# REAL-WORLD APPLICATIONS
+
+Used in:
+
+* ATS systems (Applicant Tracking Systems)
+* LinkedIn Recruiter
+* Resume screening platforms
+* HR automation systems
+
+---
+
+# FINAL VIVA SUMMARY
+
+You can say this in viva:
+
+> “This practical implements an automated Resume Reranking System using NLP and sentence similarity techniques. The system extracts skills and keywords from resumes and job descriptions, generates semantic embeddings using Sentence Transformers, and calculates cosine similarity between resumes and the job description. Multiple scores including semantic similarity, skill matching, and keyword matching are combined to generate final candidate rankings and recruiter analytics.” 

@@ -1,0 +1,749 @@
+# PRACTICAL 8 — SMS/Email Spam Detection System
+
+This practical is about building a **Spam Detection System** using Machine Learning algorithms.
+
+The system classifies messages into:
+
+* Spam
+* Ham (Normal Message)
+
+using NLP and Machine Learning techniques.
+
+---
+
+# AIM OF THE PRACTICAL
+
+The main aim is:
+
+* To detect spam SMS/emails automatically
+* To preprocess text data
+* To convert text into numerical form using TF-IDF
+* To train machine learning classifiers
+* To compare multiple ML models
+* To evaluate spam detection accuracy
+
+---
+
+# WHAT IS SPAM DETECTION?
+
+Spam detection means:
+
+> Identifying unwanted, fake, promotional, or malicious messages automatically.
+
+Example:
+
+## Spam Message
+
+```text id="k51zso"
+Congratulations! You won ₹10 lakh. Click here.
+```
+
+## Ham Message
+
+```text id="tzh95f"
+Are you coming to college today?
+```
+
+---
+
+# WHAT THIS PRACTICAL DOES
+
+This program:
+
+1. Loads SMS spam dataset
+2. Cleans and preprocesses text
+3. Converts text into vectors using TF-IDF
+4. Trains multiple ML models
+5. Predicts spam/ham messages
+6. Compares model performance using accuracy graph
+
+---
+
+# COMPLETE WORKING FLOW
+
+# Step 1 — Import Libraries
+
+The code imports:
+
+```python id="rxm6zi"
+pandas
+numpy
+matplotlib
+sklearn
+```
+
+---
+
+# PURPOSE OF LIBRARIES
+
+| Library    | Purpose                 |
+| ---------- | ----------------------- |
+| pandas     | Data handling           |
+| numpy      | Numerical operations    |
+| matplotlib | Graph plotting          |
+| seaborn    | Visualization           |
+| sklearn    | Machine learning models |
+
+---
+
+# Step 2 — Load Dataset
+
+Function:
+
+```python id="d4wcz2"
+load_data()
+```
+
+# AIM
+
+Load SMS spam dataset.
+
+---
+
+# DATASET USED
+
+Usually dataset contains:
+
+| Label | Message       |
+| ----- | ------------- |
+| ham   | Hello friend  |
+| spam  | Win money now |
+
+---
+
+# THIS CODE LOADS DATA
+
+```python id="4xj0if"
+df = pd.read_csv(filepath, encoding='latin-1')
+```
+
+Reads CSV dataset.
+
+---
+
+# SELECT REQUIRED COLUMNS
+
+```python id="8q9cda"
+df = df[['v1', 'v2']]
+```
+
+Where:
+
+| Column | Meaning      |
+| ------ | ------------ |
+| v1     | label        |
+| v2     | message text |
+
+---
+
+# RENAME COLUMNS
+
+```python id="7e1vaz"
+df.columns = ['label', 'text']
+```
+
+Makes dataset easier to understand.
+
+---
+
+# LABEL ENCODING
+
+```python id="kg9tfj"
+df['label'] = df['label'].map({'ham': 0, 'spam': 1})
+```
+
+Converts text labels into numbers.
+
+Meaning:
+
+| Label | Value |
+| ----- | ----- |
+| ham   | 0     |
+| spam  | 1     |
+
+---
+
+# WHY LABEL ENCODING?
+
+Machine learning models work with numbers, not text.
+
+---
+
+# Step 3 — Split Features and Labels
+
+```python id="p2n7ws"
+X = df['text']
+y = df['label']
+```
+
+---
+
+# MEANING
+
+| Variable | Purpose        |
+| -------- | -------------- |
+| X        | input messages |
+| y        | output labels  |
+
+---
+
+# Step 4 — Check Class Distribution
+
+```python id="1zuhb4"
+print(y.value_counts(normalize=True))
+```
+
+# AIM
+
+Check whether dataset is balanced.
+
+---
+
+# WHAT IS IMBALANCED DATASET?
+
+If one class has much more samples.
+
+Example:
+
+```text id="u6ps9u"
+Ham = 90%
+Spam = 10%
+```
+
+This can affect model performance.
+
+---
+
+# Step 5 — Train-Test Split
+
+```python id="1wz4g0"
+train_test_split()
+```
+
+# AIM
+
+Split dataset into:
+
+* Training Data
+* Testing Data
+
+---
+
+# HOW IT WORKS
+
+```text id="t5qzzy"
+80% → Training
+20% → Testing
+```
+
+---
+
+# THIS CODE DOES IT
+
+```python id="54iw6f"
+X_train, X_test, y_train, y_test
+```
+
+---
+
+# WHY TRAIN-TEST SPLIT?
+
+Training set:
+
+* used for learning
+
+Testing set:
+
+* used for evaluation
+
+---
+
+# STRATIFY PARAMETER
+
+```python id="svq7om"
+stratify=y
+```
+
+Maintains same spam/ham ratio in train and test data.
+
+---
+
+# Step 6 — TF-IDF Vectorization
+
+Code:
+
+```python id="g0o4pw"
+TfidfVectorizer()
+```
+
+# AIM
+
+Convert text messages into numerical vectors.
+
+---
+
+# WHY VECTORIZATION?
+
+Computers cannot understand text directly.
+
+So text must be converted into numbers.
+
+---
+
+# WHAT IS TF-IDF?
+
+TF-IDF means:
+
+## TF = Term Frequency
+
+How often word appears.
+
+## IDF = Inverse Document Frequency
+
+How important word is.
+
+---
+
+# EXAMPLE
+
+Message:
+
+```text id="1x8n4e"
+Win money now
+```
+
+Converted into vector like:
+
+```text id="g2d9tp"
+[0.8, 0.3, 0.7]
+```
+
+---
+
+# THIS CODE DOES IT
+
+```python id="61vgfx"
+tfidf = TfidfVectorizer(
+    max_features=3000,
+    stop_words='english'
+)
+```
+
+---
+
+# EXPLANATION OF PARAMETERS
+
+## max_features=3000
+
+Uses top 3000 important words.
+
+---
+
+## stop_words='english'
+
+Removes common unnecessary words.
+
+Example removed words:
+
+```text id="sx8m2l"
+the, is, are
+```
+
+---
+
+# TRANSFORM TRAINING DATA
+
+```python id="8o2z3i"
+X_train_tfidf = tfidf.fit_transform(X_train)
+```
+
+Learns vocabulary and converts training text into vectors.
+
+---
+
+# TRANSFORM TEST DATA
+
+```python id="t9fop8"
+X_test_tfidf = tfidf.transform(X_test)
+```
+
+Uses same vocabulary for test data.
+
+---
+
+# Step 7 — Train Machine Learning Models
+
+The practical trains 4 models.
+
+---
+
+# 1. NAIVE BAYES
+
+Code:
+
+```python id="x57q6r"
+MultinomialNB()
+```
+
+# AIM
+
+Probabilistic classifier for text classification.
+
+---
+
+# HOW IT WORKS
+
+Uses Bayes theorem.
+
+Formula:
+
+genui{"math_block_widget_always_prefetch_v2":{"content":"P(A|B) = \frac{P(B|A)P(A)}{P(B)}"}}
+
+---
+
+# WHY GOOD FOR SPAM DETECTION?
+
+Because:
+
+* fast
+* works well on text data
+* efficient for word frequencies
+
+---
+
+# 2. SUPPORT VECTOR MACHINE (SVM)
+
+Code:
+
+```python id="8s7vxf"
+SVC(kernel='linear')
+```
+
+# AIM
+
+Separate spam and ham using optimal boundary.
+
+---
+
+# HOW IT WORKS
+
+SVM creates decision boundary called:
+
+# Hyperplane
+
+Example:
+
+```text id="lrq9ee"
+Spam |----------| Ham
+```
+
+---
+
+# WHY LINEAR KERNEL?
+
+Text data is usually high-dimensional and linearly separable.
+
+---
+
+# 3. RANDOM FOREST
+
+Code:
+
+```python id="qys2wh"
+RandomForestClassifier()
+```
+
+# AIM
+
+Use multiple decision trees for classification.
+
+---
+
+# HOW IT WORKS
+
+Many trees vote together.
+
+Example:
+
+```text id="3zv7v9"
+Tree1 → Spam
+Tree2 → Spam
+Tree3 → Ham
+
+Final → Spam
+```
+
+---
+
+# WHY RANDOM FOREST?
+
+* reduces overfitting
+* improves accuracy
+* robust model
+
+---
+
+# 4. ENSEMBLE VOTING CLASSIFIER
+
+Code:
+
+```python id="3x31tt"
+VotingClassifier()
+```
+
+# AIM
+
+Combine multiple models together.
+
+---
+
+# HOW IT WORKS
+
+Models vote for final prediction.
+
+Example:
+
+| Model         | Prediction |
+| ------------- | ---------- |
+| Naive Bayes   | Spam       |
+| SVM           | Spam       |
+| Random Forest | Ham        |
+
+Final Prediction:
+
+```text id="02kjtk"
+Spam
+```
+
+---
+
+# WHAT IS SOFT VOTING?
+
+```python id="x04fsv"
+voting='soft'
+```
+
+Uses prediction probabilities instead of hard labels.
+
+More accurate.
+
+---
+
+# Step 8 — Model Training
+
+Code:
+
+```python id="jlwm0r"
+model.fit(X_train_tfidf, y_train)
+```
+
+# AIM
+
+Teach model patterns of spam and ham messages.
+
+---
+
+# Step 9 — Prediction
+
+Code:
+
+```python id="cq6kwt"
+y_pred = model.predict(X_test_tfidf)
+```
+
+Predicts spam or ham.
+
+---
+
+# Step 10 — Accuracy Calculation
+
+Code:
+
+```python id="6p7ogv"
+accuracy_score(y_test, y_pred)
+```
+
+# AIM
+
+Measure model performance.
+
+---
+
+# ACCURACY FORMULA
+
+Accuracy = \frac{Correct\ Predictions}{Total\ Predictions}
+
+---
+
+# EXAMPLE
+
+If model predicts:
+
+```text id="h30s8u"
+95 correct out of 100
+```
+
+Accuracy:
+
+```text id="kh4wq7"
+95%
+```
+
+---
+
+# Step 11 — Store Results
+
+```python id="x0t3jd"
+results[name] = acc
+```
+
+Stores model accuracies.
+
+---
+
+# Step 12 — Visualization
+
+The code plots bar graph.
+
+```python id="t9m2j4"
+plt.bar()
+```
+
+# AIM
+
+Compare performance of all models visually.
+
+---
+
+# GRAPH SHOWS
+
+| Model         | Accuracy |
+| ------------- | -------- |
+| Naive Bayes   | 97%      |
+| SVM           | 98%      |
+| Random Forest | 96%      |
+| Ensemble      | 99%      |
+
+(example)
+
+---
+
+# SAVE GRAPH
+
+```python id="m4o7g6"
+plt.savefig()
+```
+
+Saves graph image.
+
+---
+
+# MAIN EXECUTION FLOW
+
+# 1. Load dataset
+
+```python id="zrqgkl"
+df = load_data()
+```
+
+---
+
+# 2. Split dataset
+
+```python id="px4a3m"
+train_test_split()
+```
+
+---
+
+# 3. Apply TF-IDF
+
+```python id="u3a6mg"
+tfidf.fit_transform()
+```
+
+---
+
+# 4. Train models
+
+```python id="5nfeq8"
+model.fit()
+```
+
+---
+
+# 5. Predict outputs
+
+```python id="57zhzf"
+model.predict()
+```
+
+---
+
+# 6. Evaluate accuracy
+
+```python id="2ivv8u"
+accuracy_score()
+```
+
+---
+
+# 7. Plot graph
+
+```python id="9bgxxv"
+plt.bar()
+```
+
+---
+
+# IMPORTANT MACHINE LEARNING CONCEPTS USED
+
+| Concept           | Purpose                 |
+| ----------------- | ----------------------- |
+| TF-IDF            | Text vectorization      |
+| Classification    | Spam/Ham prediction     |
+| Ensemble Learning | Combining models        |
+| Train-Test Split  | Model evaluation        |
+| Accuracy          | Performance measurement |
+
+---
+
+# OUTPUT OF PRACTICAL
+
+The system can:
+
+✅ Detect spam messages
+✅ Detect normal messages
+✅ Compare ML models
+✅ Visualize accuracies
+✅ Perform NLP preprocessing
+
+---
+
+# LIMITATIONS
+
+This system:
+
+❌ Depends on dataset quality
+❌ Cannot understand message meaning deeply
+❌ May fail on new spam styles
+❌ Limited semantic understanding
+
+---
+
+# REAL-WORLD APPLICATIONS
+
+Used in:
+
+* Gmail spam filter
+* SMS spam blocker
+* Fraud email detection
+* Phishing detection
+
+---
+
+# FINAL VIVA SUMMARY
+
+You can say this in viva:
+
+> “This practical implements an SMS/Email Spam Detection system using NLP and machine learning techniques. The text messages are converted into numerical vectors using TF-IDF vectorization. Multiple classifiers including Naive Bayes, SVM, Random Forest, and Ensemble Voting are trained and evaluated. The system predicts whether a message is spam or ham and compares model performance using accuracy metrics and visualization.”

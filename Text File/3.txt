@@ -1,0 +1,967 @@
+# Practical 3: Sentiment Classification using BiLSTM Deep Learning Model
+
+This practical assignment is about building a **Sentiment Analysis System** using:
+
+* NLP preprocessing
+* Tokenization
+* Padding
+* Deep Learning
+* Bidirectional LSTM (BiLSTM)
+
+The system classifies text sentiment as:
+
+* Positive
+* Negative
+
+---
+
+# Aim of the Practical
+
+The main aim of this practical is:
+
+* To understand sentiment analysis using deep learning
+* To preprocess textual data
+* To convert text into sequences
+* To train an LSTM-based neural network
+* To evaluate model performance using:
+
+  * accuracy
+  * learning curves
+  * ROC curve
+
+---
+
+# What is Sentiment Analysis?
+
+Sentiment analysis means:
+
+> Identifying emotional tone in text.
+
+It determines whether text is:
+
+* positive
+* negative
+* neutral
+
+---
+
+# Example
+
+Sentence:
+
+```python id="b0v66o"
+"I love this movie"
+```
+
+Output:
+
+```python id="8b6x0h"
+Positive
+```
+
+Sentence:
+
+```python id="txd1yb"
+"This film was terrible"
+```
+
+Output:
+
+```python id="6lq6fy"
+Negative
+```
+
+---
+
+# Real-World Applications
+
+Sentiment analysis is used in:
+
+* Twitter analysis
+* Product review analysis
+* Chatbots
+* Customer feedback systems
+* Social media monitoring
+* Recommendation systems
+
+Companies like:
+
+* Amazon
+* Netflix
+* Google
+* Meta
+
+use similar techniques.
+
+---
+
+# Dataset Used
+
+Dataset:
+
+```python id="d68cfc"
+training.1600000.processed.noemoticon.csv
+```
+
+This is the **Sentiment140 dataset**.
+
+Contains:
+
+* tweets
+* sentiment labels
+
+---
+
+# Dataset Columns
+
+The dataset contains:
+
+| Column | Meaning         |
+| ------ | --------------- |
+| target | sentiment label |
+| ids    | tweet ID        |
+| date   | tweet date      |
+| flag   | query flag      |
+| user   | username        |
+| text   | tweet text      |
+
+---
+
+# Sentiment Labels
+
+Original labels:
+
+| Value | Meaning  |
+| ----- | -------- |
+| 0     | Negative |
+| 2     | Neutral  |
+| 4     | Positive |
+
+---
+
+# Binary Classification Conversion
+
+```python id="4u29ks"
+df['target'] = df['target'].replace(4, 1)
+```
+
+Converts:
+
+* Positive → 1
+* Negative → 0
+
+Now it becomes binary classification.
+
+---
+
+# Libraries Used
+
+---
+
+# 1. TensorFlow / Keras
+
+```python id="lyj30f"
+import tensorflow as tf
+```
+
+Used for:
+
+* deep learning
+* neural network creation
+
+---
+
+# 2. Pandas
+
+Used for:
+
+* dataset handling
+
+---
+
+# 3. Matplotlib
+
+Used for:
+
+* plotting graphs
+* learning curves
+* ROC curve
+
+---
+
+# 4. Scikit-Learn
+
+Used for:
+
+* train-test split
+* ROC evaluation
+
+---
+
+# Deep Learning Concepts Used
+
+This practical uses several important NLP and deep learning concepts.
+
+---
+
+# 1. Tokenization
+
+Converts text into numerical tokens.
+
+Example:
+
+Sentence:
+
+```python id="2kq8tz"
+"I love AI"
+```
+
+Tokens:
+
+```python id="w7jnol"
+[1, 45, 90]
+```
+
+Words are mapped to integers.
+
+---
+
+# 2. Padding
+
+Neural networks require fixed-length input.
+
+Padding adds zeros to smaller sequences.
+
+Example:
+
+Before padding:
+
+```python id="jlwm1p"
+[2, 5, 7]
+```
+
+After padding:
+
+```python id="r7y2ws"
+[2, 5, 7, 0, 0]
+```
+
+---
+
+# 3. Embedding Layer
+
+Converts word IDs into dense vectors.
+
+Instead of:
+
+```python id="z4cyq2"
+[5]
+```
+
+It becomes:
+
+```python id="2jlwm"
+[0.12, -0.55, 0.88, ...]
+```
+
+This helps model learn semantic meaning.
+
+---
+
+# 4. LSTM
+
+LSTM = Long Short-Term Memory
+
+A special RNN (Recurrent Neural Network).
+
+Designed for:
+
+* sequential data
+* text processing
+* remembering long-term dependencies
+
+---
+
+# Why LSTM?
+
+Normal neural networks forget previous words.
+
+LSTM remembers context.
+
+Example:
+
+```python id="jlwm1t"
+"The movie was not good"
+```
+
+LSTM understands:
+
+* "not good" means negative
+
+---
+
+# 5. Bidirectional LSTM (BiLSTM)
+
+Reads sentence:
+
+* forward
+* backward
+
+This improves contextual understanding.
+
+---
+
+# Example
+
+Sentence:
+
+```python id="6a4szn"
+"I did not like this movie"
+```
+
+BiLSTM understands both:
+
+* previous words
+* future words
+
+Result:
+
+* better accuracy
+
+---
+
+# Working of the Code (Step-by-Step)
+
+---
+
+# Step 1: TensorFlow Environment Settings
+
+```python id="jlwm7u"
+os.environ['TF_CPP_MIN_LOG_LEVEL'] = '2'
+```
+
+Suppresses TensorFlow warnings.
+
+---
+
+```python id="jlwm7v"
+os.environ['TF_ENABLE_ONEDNN_OPTS'] = '0'
+```
+
+Disables OneDNN optimizations for compatibility.
+
+---
+
+# Step 2: Load Dataset
+
+Function:
+
+```python id="jlwm7w"
+load_data()
+```
+
+---
+
+## Inside load_data()
+
+---
+
+## A. Read CSV File
+
+```python id="jlwm7x"
+pd.read_csv()
+```
+
+Loads Sentiment140 dataset.
+
+---
+
+## B. Assign Column Names
+
+```python id="jlwm7y"
+names=['target', 'ids', 'date', 'flag', 'user', 'text']
+```
+
+Adds readable column names.
+
+---
+
+## C. Select Required Columns
+
+```python id="jlwm7z"
+df[['target', 'text']]
+```
+
+Keeps only:
+
+* sentiment label
+* tweet text
+
+---
+
+## D. Random Sampling
+
+```python id="jlwm80"
+sample(sample_size)
+```
+
+Uses only 10,000 tweets for faster training.
+
+---
+
+# Step 3: Prepare Text and Labels
+
+```python id="jlwm81"
+texts = df['text'].astype(str).values
+```
+
+Extracts tweet text.
+
+---
+
+```python id="jlwm82"
+labels = df['target'].values
+```
+
+Extracts sentiment labels.
+
+---
+
+# Step 4: Tokenization
+
+```python id="jlwm83"
+Tokenizer(num_words=max_words, oov_token="<OOV>")
+```
+
+Creates tokenizer.
+
+---
+
+# num_words=10000
+
+Keeps top 10,000 words.
+
+---
+
+# OOV Token
+
+```python id="jlwm84"
+<OOV>
+```
+
+Means:
+
+> Out Of Vocabulary
+
+Unknown words are replaced with OOV token.
+
+---
+
+# Fit Tokenizer
+
+```python id="jlwm85"
+tokenizer.fit_on_texts(texts)
+```
+
+Builds vocabulary dictionary.
+
+---
+
+# Convert Text to Sequences
+
+```python id="jlwm86"
+texts_to_sequences()
+```
+
+Example:
+
+Sentence:
+
+```python id="jlwm87"
+"I love NLP"
+```
+
+becomes:
+
+```python id="jlwm88"
+[12, 45, 300]
+```
+
+---
+
+# Step 5: Padding
+
+```python id="jlwm89"
+pad_sequences()
+```
+
+Makes all sequences same length.
+
+---
+
+# max_len = 50
+
+Every sentence becomes length 50.
+
+Short sentences:
+
+* padded with zeros
+
+Long sentences:
+
+* truncated
+
+---
+
+# Padding Example
+
+Before:
+
+```python id="jlwm8a"
+[1,2,3]
+```
+
+After:
+
+```python id="jlwm8b"
+[1,2,3,0,0,0]
+```
+
+---
+
+# Step 6: Train-Test Split
+
+```python id="jlwm8c"
+train_test_split()
+```
+
+Dataset split:
+
+* 80% training
+* 20% testing
+
+---
+
+# Step 7: Build Deep Learning Model
+
+```python id="jlwm8d"
+Sequential()
+```
+
+Creates neural network.
+
+---
+
+# Model Architecture
+
+The model contains multiple layers.
+
+---
+
+# Layer 1: Embedding Layer
+
+```python id="jlwm8e"
+Embedding(input_dim=max_words, output_dim=64)
+```
+
+Converts words into dense vectors.
+
+---
+
+# Embedding Dimensions
+
+* Input vocabulary = 10,000
+* Each word represented by 64-dimensional vector
+
+---
+
+# Layer 2: Bidirectional LSTM
+
+```python id="jlwm8f"
+Bidirectional(LSTM(64))
+```
+
+Processes sequence in:
+
+* forward direction
+* backward direction
+
+---
+
+# LSTM Memory Concept
+
+LSTM remembers previous context using:
+
+* hidden states
+* memory cells
+
+Useful for NLP tasks.
+
+---
+
+# Layer 3: Dropout
+
+```python id="jlwm8g"
+Dropout(0.5)
+```
+
+Prevents overfitting.
+
+---
+
+# What is Overfitting?
+
+When model:
+
+* memorizes training data
+* performs poorly on new data
+
+Dropout randomly disables neurons during training.
+
+---
+
+# Layer 4: Dense Hidden Layer
+
+```python id="jlwm8h"
+Dense(32, activation='relu')
+```
+
+Learns deeper patterns.
+
+---
+
+# ReLU Activation
+
+ReLU(x)=\max(0,x)
+
+Removes negative values.
+
+---
+
+# Layer 5: Output Layer
+
+```python id="jlwm8i"
+Dense(1, activation='sigmoid')
+```
+
+Outputs probability between:
+
+* 0 and 1
+
+---
+
+# Sigmoid Function
+
+\sigma(x)=\frac{1}{1+e^{-x}}
+
+Used for binary classification.
+
+---
+
+# Step 8: Compile Model
+
+```python id="jlwm8j"
+model.compile()
+```
+
+Defines:
+
+* loss function
+* optimizer
+* evaluation metric
+
+---
+
+# Binary Crossentropy Loss
+
+Used for binary classification.
+
+Loss=-\left(y\log(p)+(1-y)\log(1-p)\right)
+
+---
+
+# Optimizer: Adam
+
+Adam optimizer updates weights efficiently.
+
+Widely used in deep learning.
+
+---
+
+# Step 9: Model Summary
+
+```python id="jlwm8k"
+model.summary()
+```
+
+Displays:
+
+* layers
+* parameters
+* output shapes
+
+---
+
+# Step 10: Model Training
+
+```python id="jlwm8l"
+model.fit()
+```
+
+Trains neural network.
+
+---
+
+# Epochs
+
+```python id="jlwm8m"
+epochs=3
+```
+
+Means:
+
+* dataset passed 3 times through model
+
+---
+
+# Batch Size
+
+```python id="jlwm8n"
+batch_size=32
+```
+
+Processes 32 samples at once.
+
+---
+
+# Validation Split
+
+```python id="jlwm8o"
+validation_split=0.2
+```
+
+20% training data used for validation.
+
+---
+
+# Step 11: Model Evaluation
+
+```python id="jlwm8p"
+model.evaluate()
+```
+
+Calculates:
+
+* test loss
+* test accuracy
+
+---
+
+# Accuracy Formula
+
+Accuracy=\frac{Correct\ Predictions}{Total\ Predictions}
+
+---
+
+# Step 12: Prediction Probability
+
+```python id="jlwm8q"
+model.predict(X_test)
+```
+
+Outputs probabilities.
+
+Example:
+
+```python id="jlwm8r"
+0.92 → Positive
+0.10 → Negative
+```
+
+---
+
+# Step 13: Learning Curves
+
+Function:
+
+```python id="jlwm8s"
+plot_history()
+```
+
+Creates graphs for:
+
+* training accuracy
+* validation accuracy
+* training loss
+* validation loss
+
+---
+
+# Why Important?
+
+Helps detect:
+
+* overfitting
+* underfitting
+* learning quality
+
+---
+
+# Step 14: ROC Curve
+
+Function:
+
+```python id="jlwm8t"
+plot_roc_curve()
+```
+
+ROC = Receiver Operating Characteristic
+
+Shows classifier performance.
+
+---
+
+# ROC Concepts
+
+---
+
+# False Positive Rate
+
+FPR=\frac{FP}{FP+TN}
+
+---
+
+# True Positive Rate
+
+TPR=\frac{TP}{TP+FN}
+
+---
+
+# AUC Score
+
+AUC = Area Under Curve
+
+Higher AUC:
+
+* better classifier
+
+---
+
+# Step 15: Save Graphs
+
+Graphs saved as:
+
+```python id="jlwm8u"
+practical_3_learning_curves.png
+```
+
+and
+
+```python id="jlwm8v"
+practical_3_roc_curve.png
+```
+
+---
+
+# Expected Output
+
+The program produces:
+
+---
+
+# 1. Model Accuracy
+
+Example:
+
+```python id="jlwm8w"
+Test Accuracy: 0.84
+```
+
+---
+
+# 2. Learning Curves
+
+Shows:
+
+* train vs validation accuracy
+* train vs validation loss
+
+---
+
+# 3. ROC Curve
+
+Shows classification quality.
+
+---
+
+# 4. Deep Learning Model Summary
+
+Displays:
+
+* layers
+* trainable parameters
+
+---
+
+# Important Concepts Learned
+
+This practical teaches:
+
+---
+
+# 1. NLP Deep Learning Pipeline
+
+* tokenization
+* padding
+* embeddings
+
+---
+
+# 2. Sequence Modeling
+
+Using LSTM for text sequences.
+
+---
+
+# 3. Deep Learning Training
+
+* epochs
+* batches
+* optimization
+
+---
+
+# 4. Model Evaluation
+
+* accuracy
+* ROC curve
+* AUC
+
+---
+
+# 5. Overfitting Prevention
+
+Using dropout and validation.
+
+---
+
+# Real-World Applications
+
+This type of model is used in:
+
+* Twitter sentiment analysis
+* Customer review systems
+* Financial sentiment analysis
+* Political opinion mining
+* Chatbots
+* Recommendation engines
+
+Even modern LLM pipelines use embeddings and sequence understanding concepts inspired by architectures like RNNs/LSTMs.
+
+---
+
+# Short Viva Explanation (Easy to Speak)
+
+You can say this in viva:
+
+> “This practical implements sentiment classification using a Bidirectional LSTM deep learning model. The Sentiment140 dataset is preprocessed using tokenization and padding. Text is converted into sequences and passed through embedding and BiLSTM layers for sentiment prediction. The model is evaluated using accuracy, learning curves, and ROC curve. The aim is to understand sequence modeling and deep learning techniques used in NLP sentiment analysis systems.”

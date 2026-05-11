@@ -1,0 +1,807 @@
+# Practical 2: Fake News Detection using NLP and Machine Learning
+
+This practical assignment is about building a **Fake News Detection System** using:
+
+* NLP preprocessing
+* TF-IDF vectorization
+* Machine Learning models
+
+The system classifies news as:
+
+* **Real News**
+* **Fake News**
+
+---
+
+# Aim of the Practical
+
+The main aim of this practical is:
+
+* To preprocess textual news data
+* To apply NLP cleaning techniques
+* To convert text into numerical form using TF-IDF
+* To train machine learning models
+* To compare different classifiers for fake news detection
+* To evaluate model accuracy using confusion matrix and classification report
+
+---
+
+# Real-World Importance
+
+Fake news detection is important in:
+
+* Social media platforms
+* News websites
+* Fact-checking systems
+* Search engines
+* AI moderation systems
+
+Companies like:
+
+* Google
+* Meta
+* X (Twitter)
+* YouTube
+
+use similar NLP techniques.
+
+---
+
+# Dataset Used
+
+Two CSV files are used:
+
+```python id="h4e0qv"
+True.csv
+Fake.csv
+```
+
+These contain:
+
+* real news articles
+* fake news articles
+
+---
+
+# Labels Assigned
+
+```python id="yw6st0"
+true_df['label'] = 1
+fake_df['label'] = 0
+```
+
+Meaning:
+
+| Label | Meaning   |
+| ----- | --------- |
+| 1     | Real News |
+| 0     | Fake News |
+
+---
+
+# Libraries Used
+
+---
+
+# 1. Pandas
+
+```python id="btb4e6"
+import pandas as pd
+```
+
+Used for:
+
+* loading CSV files
+* handling datasets
+
+---
+
+# 2. NumPy
+
+```python id="w34ct0"
+import numpy as np
+```
+
+Used for:
+
+* numerical operations
+* array handling
+
+---
+
+# 3. Regex (re)
+
+```python id="jtrcm3"
+import re
+```
+
+Used for:
+
+* text cleaning
+* removing URLs and symbols
+
+---
+
+# 4. NLTK
+
+```python id="d7p7xa"
+import nltk
+```
+
+Used for NLP preprocessing:
+
+* stopword removal
+* lemmatization
+
+---
+
+# 5. Scikit-Learn
+
+Used for:
+
+* train-test split
+* TF-IDF
+* machine learning models
+* evaluation metrics
+
+---
+
+# 6. XGBoost
+
+```python id="v5yjv0"
+from xgboost import XGBClassifier
+```
+
+Advanced boosting algorithm.
+
+Very powerful for classification tasks.
+
+---
+
+# 7. Matplotlib & Seaborn
+
+Used for:
+
+* plotting graphs
+* confusion matrix visualization
+
+---
+
+# NLP Concepts Used
+
+This practical uses several NLP preprocessing techniques.
+
+---
+
+# 1. Stop Word Removal
+
+Stop words are common words like:
+
+* the
+* is
+* are
+* and
+
+These words usually do not help classification.
+
+Example:
+
+Before:
+
+```python id="jlwmk1"
+"This is a fake news article"
+```
+
+After stopword removal:
+
+```python id="fh0v0j"
+"fake news article"
+```
+
+---
+
+# 2. Lemmatization
+
+Converts words into root/base form.
+
+Example:
+
+| Original | Lemmatized |
+| -------- | ---------- |
+| running  | run        |
+| studies  | study      |
+| cars     | car        |
+
+Done using:
+
+```python id="7uf0mh"
+WordNetLemmatizer()
+```
+
+---
+
+# 3. TF-IDF Vectorization
+
+Machine learning cannot understand raw text.
+
+So text is converted into numbers using TF-IDF.
+
+---
+
+# What is TF-IDF?
+
+TF-IDF means:
+
+> Term Frequency - Inverse Document Frequency
+
+It measures:
+
+* important words
+* rare meaningful words
+
+---
+
+# Formula
+
+TF\text{-}IDF(t,d)=TF(t,d)\times IDF(t)
+
+Where:
+
+* TF = frequency of word in document
+* IDF = importance of word across all documents
+
+---
+
+# Example
+
+Word:
+
+```python id="sn2c0l"
+"government"
+```
+
+If it appears many times in one article but not everywhere:
+→ higher TF-IDF score.
+
+---
+
+# Working of the Code (Step-by-Step)
+
+---
+
+# Step 1: Download NLTK Resources
+
+```python id="9t08iy"
+nltk.download('stopwords')
+nltk.download('wordnet')
+```
+
+Downloads:
+
+* stopword dictionary
+* WordNet database for lemmatization
+
+---
+
+# Step 2: Load Dataset
+
+Function:
+
+```python id="7y8w9w"
+load_data()
+```
+
+---
+
+## What Happens Here?
+
+### A. Read CSV Files
+
+```python id="r8yo3v"
+pd.read_csv(true_path)
+```
+
+Loads real news.
+
+Same for fake news.
+
+---
+
+### B. Add Labels
+
+```python id="jl8r57"
+true_df['label'] = 1
+fake_df['label'] = 0
+```
+
+Assigns class labels.
+
+---
+
+### C. Combine Datasets
+
+```python id="dbu55h"
+pd.concat([true_df, fake_df])
+```
+
+Merges both datasets.
+
+---
+
+### D. Shuffle Dataset
+
+```python id="6e8t4m"
+sample(frac=1)
+```
+
+Randomizes rows.
+
+Important to avoid bias.
+
+---
+
+# Step 3: Text Cleaning
+
+Function:
+
+```python id="u38vr8"
+clean_text()
+```
+
+This is the main NLP preprocessing step.
+
+---
+
+# Inside clean_text()
+
+---
+
+## A. Remove URLs
+
+```python id="jlwmm0"
+re.sub(r'http\S+|www\S+|https\S+', '', text)
+```
+
+Removes:
+
+* website links
+* URLs
+
+---
+
+## B. Remove Special Characters
+
+```python id="e9nd3w"
+re.sub(r'\W', ' ', text)
+```
+
+Removes:
+
+* punctuation
+* symbols
+
+---
+
+## C. Convert to Lowercase
+
+```python id="5slrvu"
+text.lower()
+```
+
+Standardizes text.
+
+Example:
+
+```python id="hkvczf"
+"NEWS" → "news"
+```
+
+---
+
+## D. Tokenization
+
+```python id="8n7n0w"
+tokens = text.split()
+```
+
+Splits sentence into words.
+
+---
+
+## E. Stopword Removal
+
+```python id="r0j5mg"
+if word not in stop_words
+```
+
+Removes unnecessary common words.
+
+---
+
+## F. Lemmatization
+
+```python id="0m49c5"
+lemmatizer.lemmatize(word)
+```
+
+Converts words to root form.
+
+---
+
+## G. Rejoin Words
+
+```python id="u8zdb6"
+' '.join(cleaned_tokens)
+```
+
+Creates cleaned sentence again.
+
+---
+
+# Step 4: Apply Cleaning on Entire Dataset
+
+```python id="tdm4yz"
+df['cleaned_text'] = df['text'].apply(clean_text)
+```
+
+Runs preprocessing on every news article.
+
+---
+
+# Step 5: Train-Test Split
+
+```python id="q9b92q"
+train_test_split()
+```
+
+Dataset split:
+
+| Data     | Percentage |
+| -------- | ---------- |
+| Training | 80%        |
+| Testing  | 20%        |
+
+---
+
+# Why?
+
+* Training data → teaches model
+* Testing data → evaluates performance
+
+---
+
+# Step 6: TF-IDF Vectorization
+
+```python id="ef9z0z"
+TfidfVectorizer(max_features=5000)
+```
+
+Converts text into numerical vectors.
+
+---
+
+# max_features=5000
+
+Uses top 5000 important words.
+
+This:
+
+* reduces memory
+* improves speed
+
+---
+
+# fit_transform()
+
+```python id="q3f4te"
+vectorizer.fit_transform(X_train)
+```
+
+Learns vocabulary and converts text to vectors.
+
+---
+
+# transform()
+
+```python id="b1s7tl"
+vectorizer.transform(X_test)
+```
+
+Converts test data using same vocabulary.
+
+---
+
+# Step 7: Machine Learning Models
+
+Three classifiers are trained.
+
+---
+
+# 1. Logistic Regression
+
+```python id="9oj0ho"
+LogisticRegression()
+```
+
+Linear classification algorithm.
+
+Good for:
+
+* binary classification
+* text classification
+
+---
+
+# 2. Random Forest
+
+```python id="m8lyz5"
+RandomForestClassifier()
+```
+
+Uses multiple decision trees.
+
+Advantages:
+
+* robust
+* handles complex patterns
+
+---
+
+# 3. XGBoost
+
+```python id="xtfg9v"
+XGBClassifier()
+```
+
+Boosting algorithm.
+
+Usually gives:
+
+* very high accuracy
+* fast performance
+
+Widely used in:
+
+* Kaggle competitions
+* production ML systems
+
+---
+
+# Step 8: Model Training
+
+```python id="n29h1h"
+model.fit(X_train_vec, y_train)
+```
+
+The model learns patterns from training data.
+
+---
+
+# Step 9: Prediction
+
+```python id="qof9sl"
+y_pred = model.predict(X_test_vec)
+```
+
+Predicts:
+
+* fake
+* real
+
+for unseen news articles.
+
+---
+
+# Step 10: Accuracy Calculation
+
+```python id="v96h5s"
+accuracy_score(y_test, y_pred)
+```
+
+Measures correctness.
+
+---
+
+# Accuracy Formula
+
+Accuracy=\frac{Correct\ Predictions}{Total\ Predictions}
+
+---
+
+# Step 11: Classification Report
+
+```python id="f6t8if"
+classification_report()
+```
+
+Shows:
+
+* Precision
+* Recall
+* F1-score
+
+---
+
+# Important Metrics
+
+---
+
+# Precision
+
+How many predicted fake news are actually fake.
+
+---
+
+# Recall
+
+How many actual fake news articles were detected.
+
+---
+
+# F1-Score
+
+Balance between precision and recall.
+
+---
+
+# Step 12: Confusion Matrix
+
+```python id="vy1frt"
+confusion_matrix()
+```
+
+Shows prediction performance visually.
+
+---
+
+# Confusion Matrix Structure
+
+| Actual / Predicted | Fake | Real |
+| ------------------ | ---- | ---- |
+| Fake               | TP   | FN   |
+| Real               | FP   | TN   |
+
+---
+
+# Heatmap Visualization
+
+```python id="e1jlwm"
+sns.heatmap()
+```
+
+Creates colored confusion matrix.
+
+Blue color intensity shows prediction count.
+
+---
+
+# Step 13: Save Confusion Matrix Images
+
+```python id="pd7vc1"
+plt.savefig()
+```
+
+Stores plots as PNG images.
+
+---
+
+# Step 14: Accuracy Comparison Graph
+
+```python id="r8exow"
+plt.bar(results.keys(), results.values())
+```
+
+Compares model performance.
+
+---
+
+# Expected Output
+
+The program gives:
+
+---
+
+# 1. Model Accuracy
+
+Example:
+
+| Model               | Accuracy |
+| ------------------- | -------- |
+| Logistic Regression | 0.95     |
+| Random Forest       | 0.92     |
+| XGBoost             | 0.97     |
+
+---
+
+# 2. Classification Report
+
+Contains:
+
+* precision
+* recall
+* F1-score
+
+---
+
+# 3. Confusion Matrix Images
+
+Saved as:
+
+```python id="jlwm41"
+practical_2_cm_Logistic_Regression.png
+```
+
+etc.
+
+---
+
+# 4. Accuracy Comparison Graph
+
+Saved as:
+
+```python id="26yefh"
+practical_2_accuracy_comparison.png
+```
+
+---
+
+# Important Concepts Learned
+
+This practical teaches:
+
+---
+
+# 1. NLP Preprocessing
+
+* stopword removal
+* lemmatization
+* cleaning
+
+---
+
+# 2. Feature Engineering
+
+Using TF-IDF for text vectorization.
+
+---
+
+# 3. Machine Learning Classification
+
+Binary classification problem.
+
+---
+
+# 4. Model Evaluation
+
+Using:
+
+* accuracy
+* precision
+* recall
+* confusion matrix
+
+---
+
+# 5. Data Visualization
+
+Graphical comparison of models.
+
+---
+
+# Real-World Applications
+
+This system can be used in:
+
+* News verification systems
+* Social media moderation
+* AI fact-checkers
+* Misinformation detection
+* Political content filtering
+
+---
+
+# Short Viva Explanation (Easy to Speak)
+
+You can say this in viva:
+
+> “This practical implements a Fake News Detection system using NLP and machine learning. The dataset is preprocessed using stopword removal and lemmatization. TF-IDF vectorization converts text into numerical features. Three classifiers — Logistic Regression, Random Forest, and XGBoost — are trained and compared using accuracy, classification report, and confusion matrix. The aim is to understand text classification and NLP preprocessing techniques used in real-world fake news detection systems.”
